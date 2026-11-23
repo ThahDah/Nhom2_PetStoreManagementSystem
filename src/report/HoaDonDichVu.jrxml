@@ -1,0 +1,305 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports"
+              xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+              xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd"
+              name="HoaDonDichVu" pageWidth="595" pageHeight="842" columnWidth="515"
+              leftMargin="40" rightMargin="40" topMargin="30" bottomMargin="30"
+              whenNoDataType="AllSectionsNoDetail">
+
+    <!-- THAM SO -->
+    <parameter name="hoaDon" class="entity.HoaDon"/>
+    <parameter name="logo" class="java.net.URL"/>
+
+    <!-- DU LIEU CHI TIET -->
+    <field name="dichVu" class="entity.DichVu"/>
+    <field name="thuCung" class="entity.ThuCung"/>
+    <field name="donGia" class="java.lang.Double"/>
+    <field name="thanhTien" class="java.lang.Double"/>
+
+    <!-- TINH TAM TINH -->
+    <variable name="tamTinh" class="java.lang.Double" calculation="Sum">
+        <variableExpression><![CDATA[$F{thanhTien} == null ? 0.0 : $F{thanhTien}]]></variableExpression>
+    </variable>
+
+    <!-- THONG TIN HOA DON -->
+    <title>
+        <band height="185">
+
+            <!-- LOGO -->
+            <image scaleImage="RetainShape" onErrorType="Error">
+                <reportElement x="8" y="2" width="55" height="55"/>
+                <imageExpression class="java.net.URL"><![CDATA[$P{logo}]]></imageExpression>
+            </image>
+
+            <!-- TEN CUA HANG -->
+            <staticText>
+                <reportElement x="0" y="0" width="515" height="28"/>
+                <textElement textAlignment="Center">
+                    <font fontName="SansSerif" size="19" isBold="true"/>
+                </textElement>
+                <text><![CDATA[PET STORE]]></text>
+            </staticText>
+
+            <!-- TIEU DE HOA DON -->
+            <staticText>
+                <reportElement x="0" y="32" width="515" height="25"/>
+                <textElement textAlignment="Center">
+                    <font fontName="SansSerif" size="14" isBold="true"/>
+                </textElement>
+                <text><![CDATA[HÓA ĐƠN DỊCH VỤ]]></text>
+            </staticText>
+
+            <!-- MA HOA DON -->
+            <staticText>
+                <reportElement x="0" y="65" width="90" height="20"/>
+                <text><![CDATA[Mã hóa đơn:]]></text>
+            </staticText>
+            <textField>
+                <reportElement x="95" y="65" width="400" height="20"/>
+                <textFieldExpression><![CDATA[$P{hoaDon}.getMaHD()]]></textFieldExpression>
+            </textField>
+
+            <!-- NGAY LAP -->
+            <staticText>
+                <reportElement x="0" y="87" width="90" height="20"/>
+                <text><![CDATA[Ngày lập:]]></text>
+            </staticText>
+            <textField>
+                <reportElement x="95" y="87" width="400" height="20"/>
+                <textFieldExpression><![CDATA[
+                    $P{hoaDon}.getNgayLap() == null ? "" :
+                    $P{hoaDon}.getNgayLap().format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy"))
+                ]]></textFieldExpression>
+            </textField>
+
+            <!-- KHACH HANG -->
+            <staticText>
+                <reportElement x="0" y="109" width="90" height="20"/>
+                <text><![CDATA[Khách hàng:]]></text>
+            </staticText>
+            <textField>
+                <reportElement x="95" y="109" width="400" height="20"/>
+                <textFieldExpression><![CDATA[
+                    $P{hoaDon}.getKhachHang() == null ? "Khách lẻ" : $P{hoaDon}.getKhachHang().getTenKH()
+                ]]></textFieldExpression>
+            </textField>
+
+            <!-- DIEN THOAI -->
+            <staticText>
+                <reportElement x="0" y="131" width="90" height="20"/>
+                <text><![CDATA[Điện thoại:]]></text>
+            </staticText>
+            <textField isBlankWhenNull="true">
+                <reportElement x="95" y="131" width="400" height="20"/>
+                <textFieldExpression><![CDATA[
+                    $P{hoaDon}.getKhachHang() == null ? "" : $P{hoaDon}.getKhachHang().getSoDienThoai()
+                ]]></textFieldExpression>
+            </textField>
+
+            <!-- EMAIL -->
+            <staticText>
+                <reportElement x="0" y="153" width="90" height="20"/>
+                <text><![CDATA[Email:]]></text>
+            </staticText>
+            <textField isBlankWhenNull="true">
+                <reportElement x="95" y="153" width="400" height="20"/>
+                <textFieldExpression><![CDATA[
+                    $P{hoaDon}.getKhachHang() == null ? "" : $P{hoaDon}.getKhachHang().getEmail()
+                ]]></textFieldExpression>
+            </textField>
+
+        </band>
+    </title>
+
+    <!-- TIEU DE BANG DICH VU -->
+    <columnHeader>
+        <band height="70">
+
+            <!-- TEN DANH SACH -->
+            <staticText>
+                <reportElement x="0" y="4" width="515" height="22"/>
+                <textElement>
+                    <font fontName="SansSerif" size="12" isBold="true"/>
+                </textElement>
+                <text><![CDATA[DANH SÁCH DỊCH VỤ]]></text>
+            </staticText>
+
+            <!-- DUONG KE PHAN CACH -->
+            <line>
+                <reportElement x="0" y="30" width="515" height="1"/>
+            </line>
+
+            <!-- STT -->
+            <staticText>
+                <reportElement x="0" y="42" width="30" height="22"/>
+                <textElement><font isBold="true"/></textElement>
+                <text><![CDATA[STT]]></text>
+            </staticText>
+
+            <!-- DICH VU -->
+            <staticText>
+                <reportElement x="34" y="42" width="120" height="22"/>
+                <textElement><font isBold="true"/></textElement>
+                <text><![CDATA[Dịch vụ]]></text>
+            </staticText>
+
+            <!-- THU CUNG -->
+            <staticText>
+                <reportElement x="158" y="42" width="85" height="22"/>
+                <textElement><font isBold="true"/></textElement>
+                <text><![CDATA[Thú cưng]]></text>
+            </staticText>
+
+            <!-- GIA CHUAN -->
+            <staticText>
+                <reportElement x="247" y="42" width="90" height="22"/>
+                <textElement textAlignment="Right"><font isBold="true"/></textElement>
+                <text><![CDATA[Giá chuẩn]]></text>
+            </staticText>
+
+            <!-- PHU PHI -->
+            <staticText>
+                <reportElement x="341" y="42" width="75" height="22"/>
+                <textElement textAlignment="Right"><font isBold="true"/></textElement>
+                <text><![CDATA[Phụ phí]]></text>
+            </staticText>
+
+            <!-- THANH TIEN -->
+            <staticText>
+                <reportElement x="420" y="42" width="95" height="22"/>
+                <textElement textAlignment="Right"><font isBold="true"/></textElement>
+                <text><![CDATA[Thành tiền]]></text>
+            </staticText>
+
+            <!-- DUONG KE DUOI TIEU DE COT -->
+            <line>
+                <reportElement x="0" y="67" width="515" height="1"/>
+            </line>
+
+        </band>
+    </columnHeader>
+
+    <!-- DANH SACH DICH VU -->
+    <detail>
+        <band height="28">
+
+            <!-- STT -->
+            <textField>
+                <reportElement x="0" y="3" width="30" height="22"/>
+                <textFieldExpression><![CDATA[$V{REPORT_COUNT}]]></textFieldExpression>
+            </textField>
+
+            <!-- TEN DICH VU -->
+            <textField isBlankWhenNull="true">
+                <reportElement x="34" y="3" width="120" height="22"/>
+                <textFieldExpression><![CDATA[
+                    $F{dichVu} == null ? "" : $F{dichVu}.getTenDV()
+                ]]></textFieldExpression>
+            </textField>
+
+            <!-- TEN THU CUNG -->
+            <textField isBlankWhenNull="true">
+                <reportElement x="158" y="3" width="85" height="22"/>
+                <textFieldExpression><![CDATA[
+                    $F{thuCung} == null ? "" : $F{thuCung}.getTenThuCung()
+                ]]></textFieldExpression>
+            </textField>
+
+            <!-- GIA TIEU CHUAN -->
+            <textField pattern="#,##0">
+                <reportElement x="247" y="3" width="90" height="22"/>
+                <textElement textAlignment="Right"/>
+                <textFieldExpression><![CDATA[
+                    $F{dichVu} == null ? 0.0 : $F{dichVu}.getGiaTieuChuan()
+                ]]></textFieldExpression>
+            </textField>
+
+            <!-- PHU PHI -->
+            <textField pattern="#,##0">
+                <reportElement x="341" y="3" width="75" height="22"/>
+                <textElement textAlignment="Right"/>
+                <textFieldExpression><![CDATA[
+                    $F{dichVu} == null || $F{donGia} == null ? 0.0 :
+                    Math.max(0.0, $F{donGia} - $F{dichVu}.getGiaTieuChuan())
+                ]]></textFieldExpression>
+            </textField>
+
+            <!-- THANH TIEN -->
+            <textField pattern="#,##0">
+                <reportElement x="420" y="3" width="95" height="22"/>
+                <textElement textAlignment="Right"/>
+                <textFieldExpression><![CDATA[$F{thanhTien}]]></textFieldExpression>
+            </textField>
+
+        </band>
+    </detail>
+
+    <!-- THONG TIN THANH TOAN -->
+    <summary>
+        <band height="155">
+
+            <!-- TAM TINH -->
+            <staticText>
+                <reportElement x="280" y="8" width="120" height="22"/>
+                <text><![CDATA[Tạm tính:]]></text>
+            </staticText>
+            <textField pattern="#,##0">
+                <reportElement x="400" y="8" width="115" height="22"/>
+                <textElement textAlignment="Right"/>
+                <textFieldExpression><![CDATA[
+                    $V{tamTinh} == null ? 0.0 : $V{tamTinh}
+                ]]></textFieldExpression>
+            </textField>
+
+            <!-- GIAM GIA -->
+            <staticText>
+                <reportElement x="280" y="34" width="120" height="22"/>
+                <text><![CDATA[Giảm giá:]]></text>
+            </staticText>
+            <textField pattern="#,##0">
+                <reportElement x="400" y="34" width="115" height="22"/>
+                <textElement textAlignment="Right"/>
+                <textFieldExpression><![CDATA[$P{hoaDon}.getGiamGia()]]></textFieldExpression>
+            </textField>
+
+            <!-- PHUONG THUC THANH TOAN -->
+            <staticText>
+                <reportElement x="280" y="61" width="120" height="22"/>
+                <text><![CDATA[Phương thức:]]></text>
+            </staticText>
+            <textField>
+                <reportElement x="400" y="61" width="115" height="22"/>
+                <textElement textAlignment="Right"/>
+                <textFieldExpression><![CDATA[
+                    $P{hoaDon}.getPhuongThucTT() == null ? "Chưa thanh toán" :
+                    ($P{hoaDon}.getPhuongThucTT().toString().equals("TIEN_MAT") ? "Tiền mặt" :
+                    ($P{hoaDon}.getPhuongThucTT().toString().equals("CHUYEN_KHOAN") ? "Chuyển khoản" :
+                    $P{hoaDon}.getPhuongThucTT().toString()))
+                ]]></textFieldExpression>
+            </textField>
+
+            <!-- TONG CONG -->
+            <staticText>
+                <reportElement x="280" y="90" width="120" height="24"/>
+                <textElement><font isBold="true" size="11"/></textElement>
+                <text><![CDATA[TỔNG CỘNG:]]></text>
+            </staticText>
+            <textField pattern="#,##0">
+                <reportElement x="400" y="90" width="115" height="24"/>
+                <textElement textAlignment="Right">
+                    <font isBold="true" size="11"/>
+                </textElement>
+                <textFieldExpression><![CDATA[$P{hoaDon}.getTongTien()]]></textFieldExpression>
+            </textField>
+
+            <!-- LOI CAM ON -->
+            <staticText>
+                <reportElement x="0" y="127" width="515" height="20"/>
+                <textElement textAlignment="Center"/>
+                <text><![CDATA[Cảm ơn quý khách đã sử dụng dịch vụ của PET STORE!]]></text>
+            </staticText>
+
+        </band>
+    </summary>
+
+</jasperReport>

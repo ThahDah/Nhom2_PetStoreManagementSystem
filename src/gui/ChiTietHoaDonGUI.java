@@ -27,6 +27,7 @@ import entity.TrangThai;
 import common.DinhDang;
 import entity.HoaDon;
 import entity.PhuongThucTT;
+import report.InHoaDon;
 public class ChiTietHoaDonGUI extends JDialog implements ActionListener {
     private String maHD;
     private boolean laHoaDonBanHang;
@@ -358,13 +359,19 @@ private void taiDuLieu() {
    @Override
 
     public void actionPerformed(ActionEvent e) {
-        if (e.getSource() == btnInHoaDon) {
-            JOptionPane.showMessageDialog(this,
-                    "Chức năng in hóa đơn chưa được triển khai.");
-        } else if (e.getSource() == btnThanhToan) {
-        	  new ThanhToanGUI(this, maHD).setVisible(true);
-
-        }
+	   if (e.getSource() == btnInHoaDon) {
+		    try {
+		        InHoaDon.xemHoaDon(maHD,this);
+		    } catch (Exception ex) {
+		        ex.printStackTrace();
+		        JOptionPane.showMessageDialog(this,
+		                "Lỗi in hóa đơn: " + ex.getMessage(),
+		                "Lỗi",
+		                JOptionPane.ERROR_MESSAGE);
+		    }
+		} else if (e.getSource() == btnThanhToan) {
+		    new ThanhToanGUI(this, maHD).setVisible(true);
+		}
 
     }
 
