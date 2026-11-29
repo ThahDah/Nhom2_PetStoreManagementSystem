@@ -11,8 +11,10 @@ import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.sql.SQLException;
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
+import java.util.Date;
 
 import javax.swing.BorderFactory;
 import javax.swing.Box;
@@ -29,6 +31,8 @@ import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.JTextField;
 import javax.swing.table.DefaultTableModel;
+
+import com.toedter.calendar.JDateChooser;
 
 import common.DinhDang;
 import dao.DichVuDAO;
@@ -57,7 +61,8 @@ public class TaoLichHenGUI extends JDialog implements ActionListener {
 	private JTextField txtCanNang;
 //	private JTextField txtTrangThaiThuCung;
 	private JComboBox<DoHungDu> cbDoHungDu;
-	private JTextField txtNgayHen;
+//	private JTextField txtNgayHen;
+	private JDateChooser dateNgayHen;
 	private JTextField txtGhiChu;
 	private JButton btnTimKhachHang;
 	private JButton btnThem;
@@ -312,14 +317,25 @@ public class TaoLichHenGUI extends JDialog implements ActionListener {
 		lblNgayHen.setPreferredSize(kichThuocNhan);
 		lblNgayHen.setMinimumSize(kichThuocNhan);
 		lblNgayHen.setMaximumSize(kichThuocNhan);
-		txtNgayHen = new JTextField();
-		txtNgayHen.setMaximumSize(new Dimension(Integer.MAX_VALUE, lableHeight));
-		JLabel lblDinhDangNgay = new JLabel("dd/MM/yyyy");
-		lblDinhDangNgay.setForeground(Color.GRAY);
+//		txtNgayHen = new JTextField();
+//		txtNgayHen.setMaximumSize(new Dimension(Integer.MAX_VALUE, lableHeight));
+//		JLabel lblDinhDangNgay = new JLabel("dd/MM/yyyy");
+//		lblDinhDangNgay.setForeground(Color.GRAY);
+//		pnlNgayHen.add(lblNgayHen);
+//		pnlNgayHen.add(txtNgayHen);
+//		pnlNgayHen.add(Box.createHorizontalStrut(5));
+//		pnlNgayHen.add(lblDinhDangNgay);
+		dateNgayHen = new JDateChooser();
+		dateNgayHen.setDateFormatString("dd/MM/yyyy");
+		dateNgayHen.setMaximumSize(new Dimension(Integer.MAX_VALUE, lableHeight));
+		// chi cho chon ngay, khong cho go
+		((JTextField) dateNgayHen.getDateEditor().getUiComponent()).setEditable(false);
+		// nghiep vu phai dat truoc ngay hen it nhat 1 ngay, nen khong cho chon tu hom nay tro ve truoc
+		dateNgayHen.setMinSelectableDate(
+				Date.from(LocalDate.now().plusDays(1).atStartOfDay(ZoneId.systemDefault()).toInstant()));
+		
 		pnlNgayHen.add(lblNgayHen);
-		pnlNgayHen.add(txtNgayHen);
-		pnlNgayHen.add(Box.createHorizontalStrut(5));
-		pnlNgayHen.add(lblDinhDangNgay);
+		pnlNgayHen.add(dateNgayHen);
 		pnlCol2.add(pnlNgayHen);
 		pnlCol2.add(Box.createVerticalStrut(10));
 
@@ -437,15 +453,23 @@ public class TaoLichHenGUI extends JDialog implements ActionListener {
 	}
 
 	// ham doc ngay hen chi kiem tra dinh dang, quy tac nghiep vu do DAO xu ly
+//	private LocalDate docNgayHen() {
+//		try {
+////			return LocalDate.parse(txtNgayHen.getText().trim(), DinhDang.NGAY);
+//			return LocalDate.parse(txtNgayHen.getText().trim(), DinhDang.NGAY_NHAP);
+//		} catch (DateTimeParseException ex) {
+//			JOptionPane.showMessageDialog(this, "Ngày hẹn không hợp lệ. Định dạng: dd/MM/yyyy");
+//			return null;
+//
+//		}
+//	}
 	private LocalDate docNgayHen() {
-		try {
-//			return LocalDate.parse(txtNgayHen.getText().trim(), DinhDang.NGAY);
-			return LocalDate.parse(txtNgayHen.getText().trim(), DinhDang.NGAY_NHAP);
-		} catch (DateTimeParseException ex) {
-			JOptionPane.showMessageDialog(this, "Ngày hẹn không hợp lệ. Định dạng: dd/MM/yyyy");
+		Date ngay = dateNgayHen.getDate();
+		if (ngay == null) {
+			JOptionPane.showMessageDialog(this, "Vui lòng chọn ngày hẹn");
 			return null;
-
 		}
+		return ngay.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
 	}
 
 	// tinh lai gia cho ca danh sach, phu phi chi tinh mot lan cho moi thu cung roi
@@ -538,7 +562,8 @@ public class TaoLichHenGUI extends JDialog implements ActionListener {
 //			}
 			LocalDate ngayHen = docNgayHen();
 			if (ngayHen == null) {
-				txtNgayHen.requestFocus();
+//				txtNgayHen.requestFocus();
+				dateNgayHen.requestFocus();
 				return;
 			}
 			for (ChiTietLichHen chiTiet : dsChiTietTam) {
@@ -583,7 +608,8 @@ public class TaoLichHenGUI extends JDialog implements ActionListener {
 			}
 			LocalDate ngayHen = docNgayHen();
 			if (ngayHen == null) {
-				txtNgayHen.requestFocus();
+//				txtNgayHen.requestFocus();
+				dateNgayHen.requestFocus();
 				return;
 			}
 			LichHen lichHen = new LichHen(maLichHen, ngayHen, txtGhiChu.getText().trim(), TrangThai.CHO_DEN_HEN);
