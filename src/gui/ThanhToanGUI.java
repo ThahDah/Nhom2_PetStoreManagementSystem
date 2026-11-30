@@ -7,6 +7,7 @@ import java.awt.Dialog;
 import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.GridLayout;
+import java.awt.Insets;
 import java.awt.Window;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
@@ -48,7 +49,7 @@ public class ThanhToanGUI extends JDialog implements ActionListener {
         super(owner, "Xác nhận thanh toán", Dialog.ModalityType.APPLICATION_MODAL);
         this.maHD = maHD;
         this.laHoaDonBanHang = maHD.startsWith("HDBH");
-        setSize(950, 450);
+        setSize(950, 530);
         setLocationRelativeTo(owner);
         setDefaultCloseOperation(DISPOSE_ON_CLOSE);
         setResizable(false);
@@ -181,14 +182,21 @@ public class ThanhToanGUI extends JDialog implements ActionListener {
         cardLayout = new CardLayout();
         pnlNoiDungPhuongThuc = new JPanel(cardLayout);
         pnlNoiDungPhuongThuc.setBackground(Color.WHITE);
-        JPanel pnlTienMat = new JPanel(new GridLayout(1, 2, 30, 0));
-        pnlTienMat.setBackground(Color.WHITE);
+        JPanel pnlHaiO = new JPanel(new GridLayout(1, 2, 30, 0));
+        pnlHaiO.setBackground(Color.WHITE);
+
         txtTienKhachDua = new JTextField();
-        txtTienKhachDua.setFont(new Font("Arial", Font.PLAIN, 12));
+        txtTienKhachDua.setFont(new Font("Arial", Font.BOLD, 16));
+        txtTienKhachDua.setHorizontalAlignment(SwingConstants.RIGHT);
+        txtTienKhachDua.setPreferredSize(new Dimension(0, 34));
+
         txtTienThua = new JTextField("0");
-        txtTienThua.setFont(new Font("Arial", Font.PLAIN, 12));
+        txtTienThua.setFont(new Font("Arial", Font.BOLD, 16));
+        txtTienThua.setHorizontalAlignment(SwingConstants.RIGHT);
         txtTienThua.setEditable(false);
         txtTienThua.setBackground(new Color(220, 220, 220));
+        txtTienThua.setPreferredSize(new Dimension(0, 34));
+
         // O tien nhan
         JPanel pnlTienNhan = new JPanel(new BorderLayout(0, 5));
         pnlTienNhan.setBackground(Color.WHITE);
@@ -196,6 +204,7 @@ public class ThanhToanGUI extends JDialog implements ActionListener {
         lblTienNhan.setFont(new Font("Arial", Font.BOLD, 13));
         pnlTienNhan.add(lblTienNhan, BorderLayout.NORTH);
         pnlTienNhan.add(txtTienKhachDua, BorderLayout.CENTER);
+
         // O tien thua
         JPanel pnlTienThua = new JPanel(new BorderLayout(0, 5));
         pnlTienThua.setBackground(Color.WHITE);
@@ -203,8 +212,41 @@ public class ThanhToanGUI extends JDialog implements ActionListener {
         lblTienThua.setFont(new Font("Arial", Font.BOLD, 13));
         pnlTienThua.add(lblTienThua, BorderLayout.NORTH);
         pnlTienThua.add(txtTienThua, BorderLayout.CENTER);
-        pnlTienMat.add(pnlTienNhan);
-        pnlTienMat.add(pnlTienThua);
+
+        pnlHaiO.add(pnlTienNhan);
+        pnlHaiO.add(pnlTienThua);
+
+        // Hang nut menh gia tien
+        JPanel pnlMenhGia = new JPanel(new GridLayout(1, 0, 6, 0));
+        pnlMenhGia.setBackground(Color.WHITE);
+        pnlMenhGia.setPreferredSize(new Dimension(0, 34));
+
+        long[] menhGia = {
+            10000, 20000, 50000, 100000, 200000, 500000
+        };
+
+        for (long mg : menhGia) {
+            String nhan = String.format("%,d", mg).replace(',', '.');
+            JButton btnMenhGia = new JButton(nhan);
+            btnMenhGia.setFont(new Font("Arial", Font.BOLD, 12));
+            btnMenhGia.setFocusPainted(false);
+            btnMenhGia.addActionListener(e -> congTienNhan(mg));
+            pnlMenhGia.add(btnMenhGia);
+        }
+
+        JButton btnXoa = new JButton("Xóa");
+        btnXoa.setFont(new Font("Arial", Font.BOLD, 12));
+        btnXoa.setBackground(new Color(220, 80, 80));
+        btnXoa.setForeground(Color.WHITE);
+        btnXoa.setFocusPainted(false);
+        btnXoa.setBorderPainted(false);
+        btnXoa.addActionListener(e -> txtTienKhachDua.setText(""));
+        pnlMenhGia.add(btnXoa);
+
+        JPanel pnlTienMat = new JPanel(new BorderLayout(0, 10));
+        pnlTienMat.setBackground(Color.WHITE);
+        pnlTienMat.add(pnlHaiO, BorderLayout.NORTH);     
+        pnlTienMat.add(pnlMenhGia, BorderLayout.SOUTH);
         JPanel pnlChuyenKhoan = new JPanel(new BorderLayout());
         pnlChuyenKhoan.setBackground(Color.WHITE);
         pnlChuyenKhoan.add(new JLabel(
@@ -219,7 +261,7 @@ public class ThanhToanGUI extends JDialog implements ActionListener {
         pnlLuaChonNoiDung.add(pnlNoiDungPhuongThuc, BorderLayout.CENTER);
         pnlThanhToan.add(lblPhuongThuc, BorderLayout.NORTH);
         pnlThanhToan.add(pnlLuaChonNoiDung, BorderLayout.CENTER);
-        pnlThanhToan.setPreferredSize(new Dimension(700, 125));
+        pnlThanhToan.setPreferredSize(new Dimension(700, 200));
         JPanel pnlTrungTam = new JPanel(new BorderLayout(0, 10));
         pnlTrungTam.setBackground(Color.WHITE);
         pnlTrungTam.add(pnlThongTin, BorderLayout.CENTER);
@@ -257,7 +299,11 @@ public class ThanhToanGUI extends JDialog implements ActionListener {
         });
         btnXacNhan.addActionListener(this);
     }
-    // Tai du lieu cua hoa don
+    private Insets Insets(int i, int j, int k, int l) {
+		// TODO Auto-generated method stub
+		return null;
+	}
+	// Tai du lieu cua hoa don
     private void taiDuLieu(String maHD) {
         try {
             ChiTietHoaDonDAO dao = new ChiTietHoaDonDAO();
@@ -398,5 +444,17 @@ public class ThanhToanGUI extends JDialog implements ActionListener {
         if (e.getSource() == btnXacNhan) {
             xacNhanThanhToan();
         }
+    }
+    private void congTienNhan(long soTien) {
+        long hienTai = 0;
+        try {
+            String text = txtTienKhachDua.getText().trim();
+            if (!text.isEmpty()) {
+                hienTai = Long.parseLong(text);
+            }
+        } catch (NumberFormatException ex) {
+            hienTai = 0;
+        }
+        txtTienKhachDua.setText(String.valueOf(hienTai + soTien));
     }
 }
