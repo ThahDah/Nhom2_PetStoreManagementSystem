@@ -33,6 +33,19 @@ import dao.ChiTietHoaDonDAO;
 import entity.ChiTietHoaDon;
 import entity.HoaDon;
 import dao.HoaDonDAO;
+import java.net.URL;
+import java.net.HttpURLConnection;
+import java.net.URLEncoder;
+import java.io.InputStream;
+import java.io.StringReader;
+import java.io.ByteArrayOutputStream;
+import java.nio.charset.StandardCharsets;
+import javax.imageio.ImageIO;
+import javax.swing.ImageIcon;
+import javax.swing.SwingWorker;
+import org.apache.batik.transcoder.TranscoderInput;
+import org.apache.batik.transcoder.TranscoderOutput;
+import org.apache.batik.transcoder.image.PNGTranscoder;
 public class ThanhToanGUI extends JDialog implements ActionListener {
     private JTextField txtTienKhachDua, txtTienThua;
     private JLabel lblTamTinh, lblGiamGia, lblTongTien;
@@ -45,6 +58,9 @@ public class ThanhToanGUI extends JDialog implements ActionListener {
     private boolean laHoaDonBanHang;
     private String maHD;
     private HoaDonDAO hoaDonDAO = new HoaDonDAO();
+    private JLabel lblQR;
+    private JPanel pnlThanhToan;
+    private boolean dangTaoQR = false;
     public ThanhToanGUI(Window owner, String maHD) {
         super(owner, "Xác nhận thanh toán", Dialog.ModalityType.APPLICATION_MODAL);
         this.maHD = maHD;
@@ -155,7 +171,7 @@ public class ThanhToanGUI extends JDialog implements ActionListener {
         pnlThongTin.add(pnlBang, BorderLayout.CENTER);
         pnlThongTin.add(pnlTongTien, BorderLayout.EAST);
         // Phuong thuc thanh toan
-        JPanel pnlThanhToan = new JPanel(new BorderLayout(0, 10));
+        pnlThanhToan = new JPanel(new BorderLayout(0, 10));
         pnlThanhToan.setBackground(Color.WHITE);
         pnlThanhToan.setBorder(BorderFactory.createCompoundBorder(
             BorderFactory.createLineBorder(new Color(185, 185, 185)),
@@ -249,10 +265,8 @@ public class ThanhToanGUI extends JDialog implements ActionListener {
         pnlTienMat.add(pnlMenhGia, BorderLayout.SOUTH);
         JPanel pnlChuyenKhoan = new JPanel(new BorderLayout());
         pnlChuyenKhoan.setBackground(Color.WHITE);
-        pnlChuyenKhoan.add(new JLabel(
-            "Đang cập nhật",
-            SwingConstants.CENTER
-        ));
+        lblQR = new JLabel("", SwingConstants.CENTER);
+        pnlChuyenKhoan.add(lblQR, BorderLayout.CENTER);
         pnlNoiDungPhuongThuc.add(pnlTienMat, "TIEN_MAT");
         pnlNoiDungPhuongThuc.add(pnlChuyenKhoan, "CHUYEN_KHOAN");
         JPanel pnlLuaChonNoiDung = new JPanel(new BorderLayout(0, 10));
@@ -366,10 +380,87 @@ public class ThanhToanGUI extends JDialog implements ActionListener {
     }
     // Ham doi phuong thuc thanh toan
     private void doiPhuongThuc() {
-        cardLayout.show(
-            pnlNoiDungPhuongThuc,
-            radTienMat.isSelected() ? "TIEN_MAT" : "CHUYEN_KHOAN"
-        );
+        if (radTienMat.isSelected()) {
+            cardLayout.show(pnlNoiDungPhuongThuc, "TIEN_MAT");
+            pnlThanhToan.setPreferredSize(new Dimension(700, 125));
+            setSize(950, 450);
+            btnXacNhan.setEnabled(true);
+        } else {
+            cardLayout.show(pnlNoiDungPhuongThuc, "CHUYEN_KHOAN");
+            pnlThanhToan.setPreferredSize(new Dimension(700, 480));
+            setSize(950, 805);
+            btnXacNhan.setEnabled(lblQR.getIcon() != null);
+            taoMaQR();
+        }
+        revalidate();
+        setLocationRelativeTo(getOwner());
+    }
+  // Ham tao ma QR thanh toan 
+    private void taoMaQR() {
+        if (lblQR.getIcon() != null || dangTaoQR) {
+            return;
+        }
+        if (tongTien <= 0) {
+            lblQR.setText("Số tiền không hợp lệ!");
+            return;
+        }
+        dangTaoQR = true;
+        lblQR.setText("Đang tạo mã QR...");
+        new SwingWorker<ImageIcon, Void>() {
+            @Override
+            protected ImageIcon doInBackground() throws Exception {
+                String url = "https://img.vietqr.io/image/"
+                        + "MB-8423012006-compact2.png"
+                        + "?amount=" + (long) Math.ceil(tongTien)
+                        + "&addInfo=" + URLEncoder.encode(
+                            "Thanh toan " + maHD, "UTF-8")
+                        + "&accountName=LE+HOAI+NAM";
+                HttpURLConnection conn =
+                    (HttpURLConnection) new URL(url).openConnection();
+                conn.setConnectTimeout(10000);
+                conn.setReadTimeout(10000);
+                try (InputStream in = conn.getInputStream()) {
+                    // Neu VietQR tra ve anh PNG
+                    if (!conn.getContentType().contains("svg")) {
+                        return new ImageIcon(ImageIO.read(in));
+                    }
+                    // Doc va chuan hoa SVG
+                    String svg = new String(
+                        in.readAllBytes(), StandardCharsets.UTF_8);
+                    svg = svg.replaceAll("\\s+href\\s*=", " xlink:href=");
+                    if (!svg.contains("xmlns:xlink=")) {
+                        svg = svg.replaceFirst("<svg\\b",
+                            "<svg xmlns:xlink=\"http://www.w3.org/1999/xlink\"");
+                    }
+                    // Chuyen SVG thanh PNG
+                    PNGTranscoder batik = new PNGTranscoder();
+                    batik.addTranscodingHint(PNGTranscoder.KEY_WIDTH, 360f);
+                    ByteArrayOutputStream out = new ByteArrayOutputStream();
+                    batik.transcode(
+                        new TranscoderInput(new StringReader(svg)),
+                        new TranscoderOutput(out)
+                    );
+                    return new ImageIcon(out.toByteArray());
+                } finally {
+                    conn.disconnect();
+                }
+            }
+
+            @Override
+            protected void done() {
+                dangTaoQR = false;
+                try {
+                    lblQR.setIcon(get());
+                    lblQR.setText("");
+                } catch (Exception e) {
+                    e.printStackTrace();
+                    lblQR.setText("Lỗi tạo mã QR!");
+                }
+
+                btnXacNhan.setEnabled(
+                    radTienMat.isSelected() || lblQR.getIcon() != null);
+            }
+        }.execute();
     }
     // Ham tinh tien thua
     private void tinhTienThua() {
