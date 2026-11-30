@@ -61,9 +61,16 @@ public class ThanhToanGUI extends JDialog implements ActionListener {
     private JLabel lblQR;
     private JPanel pnlThanhToan;
     private boolean dangTaoQR = false;
+    private boolean dongOwner;
+    private boolean daThanhToan = false;
     public ThanhToanGUI(Window owner, String maHD) {
+        this(owner, maHD, true);   // giữ hành vi cũ
+    }
+
+    public ThanhToanGUI(Window owner, String maHD, boolean dongOwner) {
         super(owner, "Xác nhận thanh toán", Dialog.ModalityType.APPLICATION_MODAL);
         this.maHD = maHD;
+        this.dongOwner = dongOwner;
         this.laHoaDonBanHang = maHD.startsWith("HDBH");
         setSize(950, 530);
         setLocationRelativeTo(owner);
@@ -71,6 +78,10 @@ public class ThanhToanGUI extends JDialog implements ActionListener {
         setResizable(false);
         khoiTaoGiaoDien();
         taiDuLieu(maHD);
+    }
+
+    public boolean isDaThanhToan() {
+        return daThanhToan;
     }
     // Ham khoi tao giao dien
     private void khoiTaoGiaoDien() {
@@ -513,15 +524,17 @@ public class ThanhToanGUI extends JDialog implements ActionListener {
 
         boolean thanhCong = hoaDonDAO.capNhatTrangThaiThanhToan(maHD, phuongThuc);
         if (thanhCong) {
+        	daThanhToan = true;
             JOptionPane.showMessageDialog(this, "Thanh toán thành công!");
             // Lay cua so man chi tiet hoa don de thanh toan thanh cong se dong luon man thanh toan va man cthd
             Window owner = getOwner();
             // Dong man thanh toan
             dispose();
             // Dong man chi tiet hoa don
-            if (owner != null) {
+            if (dongOwner && owner != null) {   // chỉ đóng owner khi được yêu cầu
                 owner.dispose();
             }
+
         } else {
             JOptionPane.showMessageDialog(this, "Cập nhật thanh toán thất bại!");
         }

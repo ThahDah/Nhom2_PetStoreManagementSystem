@@ -40,8 +40,6 @@ import javax.swing.SwingConstants;
 import javax.swing.border.EmptyBorder;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
-import javax.swing.event.DocumentEvent;
-import javax.swing.event.DocumentListener;
 import javax.swing.event.TableModelEvent;
 import javax.swing.event.TableModelListener;
 import javax.swing.table.DefaultTableCellRenderer;
@@ -49,6 +47,7 @@ import javax.swing.table.DefaultTableModel;
 import javax.swing.table.TableColumnModel;
 import javax.swing.event.ListSelectionEvent;
 import javax.swing.event.ListSelectionListener;
+import javax.swing.SwingUtilities;
 
 
 import com.formdev.flatlaf.icons.FlatSearchIcon;
@@ -244,8 +243,6 @@ public class BanHangGUI extends JPanel implements ChangeListener, ActionListener
     	  private JCheckBox chkUsePoints;
     	  
     	  private JTextField txtFindProduct;
-    	  private JTextField txtReceived;
-    	  private JTextField txtChange;
     	  
     	  private JButton btnConfirm;
     	  private JButton btnSaveProductInvoice;
@@ -494,49 +491,13 @@ public class BanHangGUI extends JPanel implements ChangeListener, ActionListener
 	    		    boxTotal.add(Box.createHorizontalGlue());
 	    		    boxTotal.add(lblGrandTotal);
 	    		    
-	    		// === Phần tiền nhận + tiền thừa + nút tạo hóa đơn ===
+	    		// === Phần tiền nút thanh toán ===
 	    		    JPanel pnlBottom = new JPanel();
 	    		    pnlBottom.setBorder(BorderFactory.createCompoundBorder(
 	    		            BorderFactory.createMatteBorder(0, 0, 1, 0, BORDER_COLOR),
 	    		            new EmptyBorder(10, 10, 10, 10)));
 	    		    pnlBottom.setLayout(new BoxLayout(pnlBottom, BoxLayout.Y_AXIS));
 	    		    
-	    		    Box boxReceived = Box.createHorizontalBox();
-	    		    
-	    		    JLabel lblReceived = new JLabel("Tiền nhận");
-	    		    lblReceived.setFont(new Font("Segoe UI", Font.BOLD, 13));
-	    		    lblReceived.setForeground(GRAY_TEXT);
-	    		    
-	    		    txtReceived = new JTextField("");
-	    		    txtReceived .setFont(new Font("Segoe UI", Font.BOLD, 18));
-	    		    txtReceived.setHorizontalAlignment(SwingConstants.RIGHT);
-	    		    txtReceived.putClientProperty("JComponent.roundRect", true);
-	    		    txtReceived.setPreferredSize(new Dimension(200, 40));
-	    		    txtReceived.setMaximumSize(new Dimension(200, 40));
-	    		    
-	    		    boxReceived.add(lblReceived);
-	    		    boxReceived.add(Box.createHorizontalGlue());
-	    		    boxReceived.add(txtReceived);
-	    		    
-	    		    Box boxChange = Box.createHorizontalBox();
-	    		    
-	    		    JLabel lblChange = new JLabel("Tiền thừa");
-	    		    lblChange.setFont(new Font("Segoe UI", Font.BOLD, 13));
-	    		    lblChange.setForeground(GRAY_TEXT);
-	    		    lblChange.setPreferredSize(lblReceived.getPreferredSize());
-	    		    
-	    		    txtChange = new JTextField("");
-	    		    txtChange .setFont(new Font("Segoe UI", Font.BOLD, 18));
-	    		    txtChange.setHorizontalAlignment(SwingConstants.RIGHT);
-	    		    txtChange.putClientProperty("JComponent.roundRect", true);
-	    		    txtChange.setPreferredSize(new Dimension(200, 50));
-	    		    txtChange.setMaximumSize(new Dimension(200, 50));
-	    		    txtChange.setEnabled(false);
-	    		 
-	    		    
-	    		    boxChange.add(lblChange);
-	    		    boxChange.add(Box.createHorizontalGlue());
-	    		    boxChange.add(txtChange);
 	    		    
 	    		    // --- Box nút Thanh toán và Lưu hóa đơn ---
 	    		    Box boxButtonProduct = Box.createVerticalBox();
@@ -566,11 +527,6 @@ public class BanHangGUI extends JPanel implements ChangeListener, ActionListener
 	    		    boxButtonProduct.add(Box.createVerticalStrut(3));
 	    		    boxButtonProduct.add(btnSaveProductInvoice);
 	    		    
-	    		    pnlBottom.add(new JLabel("Đang thiết kế lại!"));
-	    		    pnlBottom.add(boxReceived);
-	    		    pnlBottom.add(Box.createVerticalStrut(8));
-	    		    pnlBottom.add(boxChange);
-	    		    pnlBottom.add(Box.createVerticalStrut(8));
 	    		    pnlBottom.add(boxButtonProduct);
 	    		    
 	    		
@@ -585,12 +541,7 @@ public class BanHangGUI extends JPanel implements ChangeListener, ActionListener
 	    		model.addTableModelListener(this);
 	    		chkUsePoints.addActionListener(this);
 	    		txtFindProduct.addActionListener(this);
-	    		txtReceived.getDocument().addDocumentListener(new DocumentListener() {
-	    			@Override public void insertUpdate(DocumentEvent e)  { updateChange(); }
-	    			@Override public void removeUpdate(DocumentEvent e)  { updateChange(); }
-	    			@Override public void changedUpdate(DocumentEvent e) { updateChange(); }
-	    		});
-	    	  }
+	    	}
 	    	  
 	    	
 			  @Override
@@ -728,14 +679,6 @@ public class BanHangGUI extends JPanel implements ChangeListener, ActionListener
 			      return 0;
 			  }
 
-			  // Đọc tiền nhận (gõ 200.000 hoặc 200000 đều được)
-			  private long parseReceived() {
-			      try {
-			          return Long.parseLong(txtReceived.getText().trim().replace(".", "").replace(",", ""));
-			      } catch (NumberFormatException e) {
-			          return 0;
-			      }
-			  }
 
 			  // ===== CẬP NHẬT GIAO DIỆN =====
 			  private void recalcTotals() {
@@ -752,18 +695,8 @@ public class BanHangGUI extends JPanel implements ChangeListener, ActionListener
 			      lblDiscount.setText(discount > 0 ? "- " + DinhDang.TIEN.format(discount)
 			                                       : DinhDang.TIEN.format(0));
 			      lblGrandTotal.setText(DinhDang.TIEN.format(subTotal - discount));
-			      updateChange();
 			  }
-			  private void updateChange() {
-				  if (txtReceived.getText().trim().isEmpty()) {
-					  txtChange.setText("");
-					  return;
-				  }
-				  long tamTinh = getSubtotal();
-				  long change = parseReceived() - (tamTinh - getDiscount(tamTinh));
-				  txtChange.setText(change >= 0 ? DinhDang.TIEN.format(change)
-						  : "Thiếu " + DinhDang.TIEN.format(-change));
-			  }
+			  
 			  boolean haveProduct() {
 				    return model.getRowCount() > 0;
 				}
@@ -800,68 +733,66 @@ public class BanHangGUI extends JPanel implements ChangeListener, ActionListener
 			      return dsCT;
 			  }
 
-			  // Ghi vào CSDL (dùng chung cho tạo và lưu)
-			  private void writeProductInvoiceToDB(TrangThai trangThai, long giamGia, String tenThaoTac) {
-			      List<ChiTietHoaDon> dsCT = getProductListDetail();
-			      HoaDon hd = new HoaDon(null, LocalDate.now(), giamGia,
-			              trangThai, null, khachHienTai, nhanVienDangNhap);
-			       hd.setDsChiTiet(dsCT);   
-			      try {
-			          hd_dao.taoHoaDon(hd, dsCT, giamGia / POINT_VALUE, "BH", null);
-			          JOptionPane.showMessageDialog(null, tenThaoTac + " hóa đơn " + hd.getMaHD() + " thành công!");
-			          resetInvoice();
-			      } catch (SQLException ex) {
-			          ex.printStackTrace();
-			          JOptionPane.showMessageDialog(null, tenThaoTac + " hóa đơn thất bại: " + ex.getMessage(),
-			                  "Lỗi", JOptionPane.ERROR_MESSAGE);
-			      }
-			  }
+			  // Ghi vào CSDL 
+			  private HoaDon writeProductInvoiceToDB(TrangThai trangThai, long giamGia) {
+				    List<ChiTietHoaDon> dsCT = getProductListDetail();
+				    HoaDon hd = new HoaDon(null, LocalDate.now(), giamGia,
+				            trangThai, null, khachHienTai, nhanVienDangNhap);
+				    hd.setDsChiTiet(dsCT);
+				    try {
+				        hd_dao.taoHoaDon(hd, dsCT, giamGia / POINT_VALUE, "BH", null);
+				        return hd;
+				    } catch (SQLException ex) {
+				        ex.printStackTrace();
+				        JOptionPane.showMessageDialog(this, "Tạo hóa đơn thất bại: " + ex.getMessage(),
+				                "Lỗi", JOptionPane.ERROR_MESSAGE);
+				        return null;
+				    }
+				}
+
 
 			  // ===== THANH TOÁN HÓA ĐƠN =====
 			  private void createProductInvoice() {
-			      if (!checkAvailable()) return;
+				    if (!checkAvailable()) return;
 
-			      long tamTinh = getSubtotal();
-			      long giamGia = getDiscount(tamTinh);
-			      long phaiTra = tamTinh - giamGia;
+				    long giamGia = getDiscount(getSubtotal());
+				    HoaDon hd = writeProductInvoiceToDB(TrangThai.CHUA_THANH_TOAN, giamGia);
+				    if (hd == null) return;
 
-			      if (parseReceived() < phaiTra) {
-			          JOptionPane.showMessageDialog(null, "Tiền nhận chưa đủ!",
-			                  "Lỗi", JOptionPane.ERROR_MESSAGE);
-			          txtReceived.requestFocusInWindow();
-			          return;
-			      }
+				    ThanhToanGUI dlg = new ThanhToanGUI(
+				            SwingUtilities.getWindowAncestor(this), hd.getMaHD(), false);
+				    dlg.setVisible(true);   // modal: chạy tiếp khi dialog đóng
 
-			      int ok = JOptionPane.showConfirmDialog(null,
-			              "Tạo hóa đơn với tổng thanh toán " + DinhDang.TIEN.format(phaiTra) + "?",
-			              "Xác nhận", JOptionPane.YES_NO_OPTION);
-			      if (ok != JOptionPane.YES_OPTION) return;
-
-			      writeProductInvoiceToDB(TrangThai.DA_THANH_TOAN, giamGia, "Tạo");
-			  }
+				    if (!dlg.isDaThanhToan()) {
+				        JOptionPane.showMessageDialog(this,
+				                "Hóa đơn " + hd.getMaHD() + " đã được lưu (chưa thanh toán).");
+				    }
+				    resetInvoice();
+			}
 
 			  // ===== LƯU HÓA ĐƠN (chưa thanh toán, không cần tiền nhận) =====
 			  private void saveProductInvoice() {
-			      if (!checkAvailable()) return;
+				    if (!checkAvailable()) return;
 
-			      long tamTinh = getSubtotal();
-			      long giamGia = getDiscount(tamTinh);
-			      long phaiTra = tamTinh - giamGia;
+				    long tamTinh = getSubtotal();
+				    long giamGia = getDiscount(tamTinh);
+				    long phaiTra = tamTinh - giamGia;
 
-			      int ok = JOptionPane.showConfirmDialog(null,
-			              "Lưu hóa đơn (chưa thanh toán) với tổng " + DinhDang.TIEN.format(phaiTra) + "?",
-			              "Xác nhận", JOptionPane.YES_NO_OPTION);
-			      if (ok != JOptionPane.YES_OPTION) return;
+				    int ok = JOptionPane.showConfirmDialog(this,
+				            "Lưu hóa đơn (chưa thanh toán) với tổng " + DinhDang.TIEN.format(phaiTra) + "?",
+				            "Xác nhận", JOptionPane.YES_NO_OPTION);
+				    if (ok != JOptionPane.YES_OPTION) return;
 
-			      writeProductInvoiceToDB(TrangThai.CHUA_THANH_TOAN, giamGia, "Lưu");
-			  }
-			  // Xóa trắng để bán hóa đơn mới
+				    HoaDon hd = writeProductInvoiceToDB(TrangThai.CHUA_THANH_TOAN, giamGia);
+				    if (hd != null) {
+				        JOptionPane.showMessageDialog(this, "Lưu hóa đơn " + hd.getMaHD() + " thành công!");
+				        resetInvoice();
+				    }
+				}
 			  private void resetInvoice() {
 				    model.setRowCount(0);
 				    txtFindProduct.setText("");
-				    txtReceived.setText("");
-				    txtChange.setText("");
-				    sauThanhToanSanPham();          
+				    sauThanhToanSanPham();
 				    txtFindProduct.requestFocusInWindow();
 				}
 
@@ -891,8 +822,6 @@ public class BanHangGUI extends JPanel implements ChangeListener, ActionListener
     	  private JLabel lblPointsAvailService = new JLabel("Hiện có 0 điểm");
     	  private JCheckBox chkUsePointsService;
     	  private JLabel lblGrandTotalService = new JLabel("0 đ");
-    	  private JTextField txtReceivedService;
-    	  private JTextField txtChangeService;
     	  private JButton btnConfirmService;    
     	  
     	  private static final long POINT_VALUE_SERVICE = 1;      // 1 điểm = 1 đ
@@ -1152,35 +1081,6 @@ public class BanHangGUI extends JPanel implements ChangeListener, ActionListener
     		    pnlBottomService.setBorder(new EmptyBorder(10, 10, 10, 10));
     		    pnlBottomService.setLayout(new BoxLayout(pnlBottomService, BoxLayout.Y_AXIS));
 
-    		    Box boxReceivedService = Box.createHorizontalBox();
-    		    JLabel lblReceivedService = new JLabel("Tiền nhận");
-    		    lblReceivedService.setFont(new Font("Segoe UI", Font.BOLD, 13));
-    		    lblReceivedService.setForeground(GRAY_TEXT);
-    		    txtReceivedService = new JTextField();
-    		    txtReceivedService.setFont(new Font("Segoe UI", Font.BOLD, 18));
-    		    txtReceivedService.setHorizontalAlignment(SwingConstants.RIGHT);
-    		    txtReceivedService.putClientProperty("JComponent.roundRect", true);
-    		    txtReceivedService.setPreferredSize(new Dimension(180, 40));
-    		    txtReceivedService.setMaximumSize(new Dimension(180, 40));
-    		    boxReceivedService.add(lblReceivedService);
-    		    boxReceivedService.add(Box.createHorizontalGlue());
-    		    boxReceivedService.add(txtReceivedService);
-
-    		    Box boxChangeService = Box.createHorizontalBox();
-    		    JLabel lblChangeService = new JLabel("Tiền thừa");
-    		    lblChangeService.setFont(new Font("Segoe UI", Font.BOLD, 13));
-    		    lblChangeService.setForeground(GRAY_TEXT);
-    		    txtChangeService = new JTextField();
-    		    txtChangeService.setFont(new Font("Segoe UI", Font.BOLD, 18));
-    		    txtChangeService.setHorizontalAlignment(SwingConstants.RIGHT);
-    		    txtChangeService.putClientProperty("JComponent.roundRect", true);
-    		    txtChangeService.setPreferredSize(new Dimension(180, 40));
-    		    txtChangeService.setMaximumSize(new Dimension(180, 40));
-    		    txtChangeService.setEditable(false);
-    		    boxChangeService.add(lblChangeService);
-    		    boxChangeService.add(Box.createHorizontalGlue());
-    		    boxChangeService.add(txtChangeService);
-
     		    ImageIcon receiptService = new ImageIcon("img/icon/icon_receipt.png");
     		    btnConfirmService = new JButton("Xác nhận & tạo hóa đơn");
     		    btnConfirmService.setIcon(IUService.setImg(receiptService, 30, 30));
@@ -1207,11 +1107,6 @@ public class BanHangGUI extends JPanel implements ChangeListener, ActionListener
     		    boxButtonService.add(Box.createVerticalStrut(3));
     		    boxButtonService.add(btnSaveServiceInvoice);
     		    
-    		    pnlBottomService.add(new JLabel("Đang thiết kế lại!"));
-    		    pnlBottomService.add(boxReceivedService);
-    		    pnlBottomService.add(Box.createVerticalStrut(8));
-    		    pnlBottomService.add(boxChangeService);
-    		    pnlBottomService.add(Box.createVerticalStrut(8));
     		    pnlBottomService.add(boxButtonService);
 
     		    pnlPaymentDetailService.add(pnlHeaderService);
@@ -1224,11 +1119,6 @@ public class BanHangGUI extends JPanel implements ChangeListener, ActionListener
     		    btnSaveServiceInvoice.addActionListener(this);
     		    chkUsePointsService.addActionListener(this);
     		    tblAppointmentService.getSelectionModel().addListSelectionListener(this);
-    		    txtReceivedService.getDocument().addDocumentListener(new DocumentListener() {
-    		        @Override public void insertUpdate(DocumentEvent e)  { updateChangeService(); }
-    		        @Override public void removeUpdate(DocumentEvent e)  { updateChangeService(); }
-    		        @Override public void changedUpdate(DocumentEvent e) { updateChangeService(); }
-    		});
     		    tblService.addMouseListener(new MouseAdapter() {
     		        @Override
     		        public void mouseClicked(MouseEvent e) {
@@ -1405,13 +1295,6 @@ public class BanHangGUI extends JPanel implements ChangeListener, ActionListener
     	      return 0;
     	  }
 
-    	  private long parseReceivedService() {
-    	      try {
-    	          return Long.parseLong(txtReceivedService.getText().trim().replace(".", "").replace(",", ""));
-    	      } catch (NumberFormatException ex) {
-    	          return 0;
-    	      }
-    	  }
 
     	  private void recalcTotalsService() {
     	      long tamTinh = caculateSubTotalService();
@@ -1422,19 +1305,9 @@ public class BanHangGUI extends JPanel implements ChangeListener, ActionListener
     	      lblDiscountService.setText(discountService > 0 ? "- " + DinhDang.TIEN.format(discountService)
     	                                                     : DinhDang.TIEN.format(0));
     	      lblGrandTotalService.setText(DinhDang.TIEN.format(tamTinh - discountService));
-    	      updateChangeService();
     	  }
 
-    	  private void updateChangeService() {
-    	      if (txtReceivedService.getText().trim().isEmpty()) {
-    	          txtChangeService.setText("");
-    	          return;
-    	      }
-    	      long tamTinh = caculateSubTotalService();
-    	      long change = parseReceivedService() - (tamTinh - caculateDiscountService(tamTinh));
-    	      txtChangeService.setText(change >= 0 ? DinhDang.TIEN.format(change)
-    	                                           : "Thiếu " + DinhDang.TIEN.format(-change));
-    	  }
+    	
     	  private boolean checkAvailableService() {
     		    if (khachHienTai == null) {
     		        JOptionPane.showMessageDialog(this, "Vui lòng tìm và chọn khách hàng!",
@@ -1466,19 +1339,19 @@ public class BanHangGUI extends JPanel implements ChangeListener, ActionListener
     		    return dsCT;
     		}
 
-    		private void writeServiceInvoiceToDB(TrangThai trangThai, long giamGia, String tenThaoTac) {
+    		private HoaDon writeServiceInvoiceToDB(TrangThai trangThai, long giamGia) {
     		    List<ChiTietHoaDon> dsCT = getServiceListDetail();
     		    HoaDon hd = new HoaDon(null, LocalDate.now(), giamGia,
     		            trangThai, null, khachHienTai, nhanVienDangNhap);
-    		    hd.setDsChiTiet(dsCT);   // bắt buộc
+    		    hd.setDsChiTiet(dsCT);
     		    try {
     		        hd_daoService.taoHoaDon(hd, dsCT, giamGia / POINT_VALUE_SERVICE, "DV", maLHDangChon);
-    		        JOptionPane.showMessageDialog(this, tenThaoTac + " hóa đơn " + hd.getMaHD() + " thành công!");
-    		        resetServiceInvoice();
+    		        return hd;
     		    } catch (SQLException ex) {
     		        ex.printStackTrace();
-    		        JOptionPane.showMessageDialog(this, tenThaoTac + " hóa đơn thất bại: " + ex.getMessage(),
+    		        JOptionPane.showMessageDialog(this, "Tạo hóa đơn thất bại: " + ex.getMessage(),
     		                "Lỗi", JOptionPane.ERROR_MESSAGE);
+    		        return null;
     		    }
     		}
 
@@ -1486,22 +1359,19 @@ public class BanHangGUI extends JPanel implements ChangeListener, ActionListener
     		private void createServiceInvoice() {
     		    if (!checkAvailableService()) return;
 
-    		    long tamTinh = caculateSubTotalService();
-    		    long giamGia = caculateDiscountService(tamTinh);
-    		    long phaiTra = tamTinh - giamGia;
+    		    long giamGia = caculateDiscountService(caculateSubTotalService());
+    		    HoaDon hd = writeServiceInvoiceToDB(TrangThai.CHUA_THANH_TOAN, giamGia);
+    		    if (hd == null) return;
 
-    		    if (parseReceivedService() < phaiTra) {
-    		        JOptionPane.showMessageDialog(this, "Tiền nhận chưa đủ!", "Lỗi", JOptionPane.ERROR_MESSAGE);
-    		        txtReceivedService.requestFocusInWindow();
-    		        return;
+    		    ThanhToanGUI dlg = new ThanhToanGUI(
+    		            SwingUtilities.getWindowAncestor(this), hd.getMaHD(), false);
+    		    dlg.setVisible(true);
+
+    		    if (!dlg.isDaThanhToan()) {
+    		        JOptionPane.showMessageDialog(this,
+    		                "Hóa đơn " + hd.getMaHD() + " đã được lưu (chưa thanh toán).");
     		    }
-
-    		    int ok = JOptionPane.showConfirmDialog(this,
-    		            "Tạo hóa đơn dịch vụ với tổng thanh toán " + DinhDang.TIEN.format(phaiTra) + "?",
-    		            "Xác nhận", JOptionPane.YES_NO_OPTION);
-    		    if (ok != JOptionPane.YES_OPTION) return;
-
-    		    writeServiceInvoiceToDB(TrangThai.DA_THANH_TOAN, giamGia, "Tạo");
+    		    resetServiceInvoice();
     		}
 
     		// ===== LƯU HÓA ĐƠN =====
@@ -1517,15 +1387,17 @@ public class BanHangGUI extends JPanel implements ChangeListener, ActionListener
     		            "Xác nhận", JOptionPane.YES_NO_OPTION);
     		    if (ok != JOptionPane.YES_OPTION) return;
 
-    		    writeServiceInvoiceToDB(TrangThai.CHUA_THANH_TOAN, giamGia, "Lưu");
+    		    HoaDon hd = writeServiceInvoiceToDB(TrangThai.CHUA_THANH_TOAN, giamGia);
+    		    if (hd != null) {
+    		        JOptionPane.showMessageDialog(this, "Lưu hóa đơn " + hd.getMaHD() + " thành công!");
+    		        resetServiceInvoice();
+    		    }
     		}
     	 
 
     		private void resetServiceInvoice() {
-    			txtReceivedService.setText("");
-    			txtChangeService.setText("");
-    			sauThanhToanDichVu();
-    			txtPhone.requestFocusInWindow();
+    		    sauThanhToanDichVu();
+    		    txtPhone.requestFocusInWindow();
     		}
       }
       
