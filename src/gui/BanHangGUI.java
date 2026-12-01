@@ -98,6 +98,13 @@ public class BanHangGUI extends JPanel implements ChangeListener, ActionListener
            switchPane = new JTabbedPane();
            sp_dao = new SanPhamDAO();
            kh_dao = new KhachHangDAO();
+           
+           //Title Tab
+           JPanel pnlTitle = new JPanel();
+           JLabel lblTitle = new JLabel("Bán hàng");
+           lblTitle.setFont(new Font("Arial",Font.BOLD,30));
+           lblTitle.setForeground(new Color(232, 116, 59));
+           pnlTitle.add(lblTitle);
             
             // ===== KHÁCH HÀNG DÙNG CHUNG CHO 2 TAB =====
            JPanel pnlCustomerBar = new JPanel(new BorderLayout(16, 0));
@@ -145,7 +152,11 @@ public class BanHangGUI extends JPanel implements ChangeListener, ActionListener
             switchPane.addTab("Sản phẩm", pnlProduct);
             switchPane.addTab("Dịch vụ", pnlService);
             
-            add(pnlCustomerBar, BorderLayout.NORTH);
+            JPanel pnlHeader = new JPanel(new BorderLayout());
+            pnlHeader.add(pnlTitle, BorderLayout.NORTH);
+            pnlHeader.add(pnlCustomerBar);
+            
+            add(pnlHeader, BorderLayout.NORTH);
             add(switchPane, BorderLayout.CENTER);
             
             txtPhone.addActionListener(this);

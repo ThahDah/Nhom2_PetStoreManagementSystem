@@ -68,22 +68,23 @@ public class SanPhamGUI extends JPanel implements ActionListener, MouseListener,
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
-		
+    	JPanel pnlTitle = new JPanel();
+        JLabel lblTitle = new JLabel("Sản Phẩm");
+        lblTitle.setFont(new Font("Arial",Font.BOLD,30));
+        lblTitle.setForeground(new Color(232, 116, 59));
+        pnlTitle.add(lblTitle);
+
         setLayout(new BorderLayout(10, 15));
-        setBackground(Color.WHITE);
+//        setBackground(Color.WHITE);
 
         sp_dao = new SanPhamDAO();
         JPanel pnlTop = new JPanel(new BorderLayout(15, 0));
-        pnlTop.setBackground(Color.WHITE);
-        pnlTop.setPreferredSize(new Dimension(0, 190));
 
 
         JPanel pnlForm = new JPanel(new BorderLayout());
-        pnlForm.setBackground(Color.WHITE);
-        pnlForm.setBorder(BorderFactory.createLineBorder(Color.GRAY));
+        pnlForm.setBorder(BorderFactory.createTitledBorder("Thông tin sản phẩm:"));
 
         JPanel pnlThongTin = new JPanel(new GridLayout(4, 4, 15, 15));
-        pnlThongTin.setBackground(Color.WHITE);
         pnlThongTin.setBorder(BorderFactory.createEmptyBorder(15, 10, 10, 10));
 
         txtMaSP = new JTextField();
@@ -117,7 +118,6 @@ public class SanPhamGUI extends JPanel implements ActionListener, MouseListener,
         pnlThongTin.add(cboLoaiTC);
 
         JPanel pnlButton = new JPanel(new FlowLayout(FlowLayout.CENTER, 15, 5));
-        pnlButton.setBackground(Color.WHITE);
 
         btnTaoMa = new JButton("Tạo mã");
         btnLuu = new JButton("Lưu");
@@ -131,14 +131,17 @@ public class SanPhamGUI extends JPanel implements ActionListener, MouseListener,
         pnlButton.add(btnXoa);
         pnlButton.add(btnLamMoi);
 
+        pnlForm.setOpaque(false);
         pnlForm.add(pnlThongTin, BorderLayout.CENTER);
         pnlForm.add(pnlButton, BorderLayout.SOUTH);
-
+        
+        pnlTop.setPreferredSize(new Dimension(0, 250));
+        pnlTop.add(pnlTitle, BorderLayout.NORTH);
         pnlTop.add(pnlForm, BorderLayout.CENTER);
 
         JPanel pnlSearch = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 10));
-        pnlSearch.setBackground(Color.WHITE);
-        pnlSearch.setBorder(BorderFactory.createLineBorder(Color.GRAY));
+//        pnlSearch.setBackground(Color.WHITE);
+        pnlSearch.setBorder(BorderFactory.createTitledBorder("Tìm kiếm:"));
 
         txtTimMaSP = new JTextField(12);
         txtTimTenSP = new JTextField(12);
@@ -205,7 +208,7 @@ public class SanPhamGUI extends JPanel implements ActionListener, MouseListener,
         
 
         JPanel pnlBottom = new JPanel(new BorderLayout(0, 10));
-        pnlBottom.setBackground(Color.WHITE);
+//        pnlBottom.setBackground(Color.WHITE);
 
         pnlBottom.add(pnlSearch, BorderLayout.NORTH);
         pnlBottom.add(scrollPane, BorderLayout.CENTER);
