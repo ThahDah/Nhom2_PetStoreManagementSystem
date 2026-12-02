@@ -133,7 +133,7 @@ public class HoaDonDAO {
 			throw new SQLException("Hóa đơn phải có nhân viên lập!");
 
 		if (dsCT == null || dsCT.isEmpty())
-			throw new SQLException("Hóa đơn phải có ít nhất một chi tiết!");
+			throw new SQLException("Hóa đơn phải có ít nhất một sản phẩm!");
 
 		hd.setDsChiTiet(new ArrayList<>(dsCT));
 
@@ -151,10 +151,8 @@ public class HoaDonDAO {
 		double tongTien = hd.tinhTongTien();
 		hd.setTongTien(tongTien);
 
-		boolean daThanhToan = hd.getTrangThaiHD() == TrangThai.DA_THANH_TOAN;
-
 		Connection con = ConnectDB.getConnection();
-		boolean autoCu = con.getAutoCommit();
+		boolean auto = con.getAutoCommit();
 
 		try {
 			con.setAutoCommit(false);
@@ -162,8 +160,8 @@ public class HoaDonDAO {
 			// 1. Hóa đơn
 			hd.setMaHD(phatSinhMaHD(con, loai, hd.getNgayLap()));
 
-			String sqlHD = "INSERT INTO HoaDon (maHD, maKH, maNV, ngayLap, tongTien, giamGia, trangThaiHD, phuongThucTT) "
-					+ "VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
+				String sqlHD = "INSERT INTO HoaDon (maHD, maKH, maNV, ngayLap, tongTien, giamGia, trangThaiHD, phuongThucTT, maLH) "
+						+ "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
 			try (PreparedStatement stm = con.prepareStatement(sqlHD)) {
 
@@ -179,18 +177,20 @@ public class HoaDonDAO {
 					stm.setString(8, hd.getPhuongThucTT().name());
 				else
 					stm.setNull(8, Types.VARCHAR);
+	            if (maLH != null)
+	                stm.setString(9, maLH);
+	            else
+	                stm.setNull(9, Types.VARCHAR);
+
 
 				stm.executeUpdate();
 			}
 
-			// 2. Chi tiết (+ trừ tồn kho nếu là sản phẩm)
+			// 2. Chi tiết hóa đơn
 			String sqlCT = "INSERT INTO ChiTietHoaDon (maHD, maSP, maDV, maThuCung, soLuong, donGia, thanhTien) "
 					+ "VALUES (?, ?, ?, ?, ?, ?, ?)";
 
-			String sqlTon = "UPDATE SanPham SET soLuongTon = soLuongTon - ? WHERE maSP = ? AND soLuongTon >= ?";
-
-			try (PreparedStatement stmCT = con.prepareStatement(sqlCT);
-					PreparedStatement stmTon = con.prepareStatement(sqlTon)) {
+			try (PreparedStatement stmCT = con.prepareStatement(sqlCT)) {
 
 				for (ChiTietHoaDon ct : dsCT) {
 
@@ -216,61 +216,6 @@ public class HoaDonDAO {
 					stmCT.setDouble(7, ct.getThanhTien());
 
 					stmCT.executeUpdate();
-
-					if (daThanhToan && ct.getSanPham() != null) {
-
-						stmTon.setInt(1, ct.getSoLuong());
-						stmTon.setString(2, ct.getSanPham().getMaSP());
-						stmTon.setInt(3, ct.getSoLuong());
-
-						if (stmTon.executeUpdate() == 0) {
-							throw new SQLException("Sản phẩm " + ct.getSanPham().getMaSP() + " không đủ tồn kho!");
-						}
-					}
-				}
-			}
-
-			// 3. Trừ điểm
-			if (daThanhToan) {
-				if (diemDung > 0) {
-					String sqlDiem = "UPDATE KhachHang SET diemTichLuy = diemTichLuy - ? "
-							+ "WHERE maKH = ? AND diemTichLuy >= ?";
-
-					try (PreparedStatement stm = con.prepareStatement(sqlDiem)) {
-						stm.setLong(1, diemDung);
-						stm.setString(2, hd.getKhachHang().getMaKH());
-						stm.setLong(3, diemDung);
-
-						if (stm.executeUpdate() == 0)
-							throw new SQLException("Điểm tích lũy của khách không đủ!");
-					}
-				} else {
-					long diemCong = (long) (tongTien / 10); // 10% tổng tiền
-
-					if (diemCong > 0) {
-						String sqlCong = "UPDATE KhachHang SET diemTichLuy = diemTichLuy + ? WHERE maKH = ?";
-
-						try (PreparedStatement stm = con.prepareStatement(sqlCong)) {
-							stm.setLong(1, diemCong);
-							stm.setString(2, hd.getKhachHang().getMaKH());
-							stm.executeUpdate();
-						}
-					}
-				}
-			}
-
-			// 4. Hóa đơn dịch vụ: chuyển lịch hẹn sang đã tiếp nhận
-			if (daThanhToan && maLH != null) {
-
-				String sqlLH = "UPDATE LichHen SET trangThaiHen = ? WHERE maLH = ? AND trangThaiHen = ?";
-
-				try (PreparedStatement stm = con.prepareStatement(sqlLH)) {
-					stm.setString(1, TrangThai.DA_TIEP_NHAN.name());
-					stm.setString(2, maLH);
-					stm.setString(3, TrangThai.CHO_DEN_HEN.name());
-
-					if (stm.executeUpdate() == 0)
-						throw new SQLException("Lịch hẹn không còn ở trạng thái chờ đến hẹn!");
 				}
 			}
 
@@ -280,7 +225,7 @@ public class HoaDonDAO {
 			con.rollback();
 			throw e;
 		} finally {
-			con.setAutoCommit(autoCu);
+			con.setAutoCommit(auto);
 		}
 	}
 
@@ -313,16 +258,111 @@ public class HoaDonDAO {
 	}
 	// Ham cap nhat trang thai hoa don
 	public boolean capNhatTrangThaiThanhToan(String maHD, String phuongThucTT) {
-	    String sql = "UPDATE HoaDon SET trangThaiHD = ?, phuongThucTT = ? WHERE maHD = ?";
+		Connection con = ConnectDB.getConnection();  
 	    try {
-	        Connection conn = ConnectDB.getConnection();
-	        PreparedStatement ps = conn.prepareStatement(sql);
-	        ps.setString(1, "DA_THANH_TOAN");
-	        ps.setString(2, phuongThucTT);
-	        ps.setString(3, maHD);
-	        int rows = ps.executeUpdate();
-	        ps.close();
-	        return rows > 0;
+	    	boolean auto = con.getAutoCommit();
+	    	con.setAutoCommit(false);
+	    	try {
+	    		String maKH, maLH;
+	    		double tongTien, giamGia;
+	    		String sqlHD = "Select maKH,maLH, tongTien, giamGia from HoaDon With (UPDLOCK) "
+	    						+ "Where maHD = ? AND trangThaiHD = ?";
+	    		try(PreparedStatement ps = con.prepareStatement(sqlHD)){
+	    			ps.setString(1, maHD);
+	    			ps.setString(2, TrangThai.CHUA_THANH_TOAN.name());
+	    			try(ResultSet rs = ps.executeQuery()){
+	    				if(!rs.next()) {
+	    					con.rollback();
+	    					return false;
+	    				}
+	    				maKH = rs.getString(1);
+	    				maLH = rs.getString(2);
+	    				tongTien = rs.getDouble(3);
+	    				giamGia = rs.getDouble(4);
+	    			}
+	    		}
+	    		
+	    		// Cập nhật trạng thái và phương thức thanh toán
+	    		String sqlUp = "Update HoaDon Set trangThaiHD = ?, phuongThucTT = ? where maHD = ?";
+	    		try(PreparedStatement ps = con.prepareStatement(sqlUp)){
+	    			ps.setString(1,TrangThai.DA_THANH_TOAN.name());
+	    			ps.setString(2,phuongThucTT);
+	    			ps.setString(3, maHD);
+	    			ps.executeUpdate();
+	    		}
+	    		
+	    		//Cập nhật tồn kho
+	    		String sqlTon = "Update SanPham Set soLuongTon = soLuongTon - ? "
+	    						+ "Where maSP = ? and soLuongTon >= ? ";
+	    		String sqlCT = "Select maSP, soLuong From ChiTietHoaDon "
+	    						+"Where maHD = ?  and maSP is not null ";
+	    		try(PreparedStatement psCT = con.prepareStatement(sqlCT);
+	    			PreparedStatement psTon = con.prepareStatement(sqlTon)){
+	    			psCT.setString(1, maHD);
+	    			try(ResultSet rs = psCT.executeQuery()){
+	    				while(rs.next()) {
+	    					String maSP = rs.getString(1);
+	    					int sl = rs.getInt(2);
+	    					psTon.setInt(1,sl);
+	    					psTon.setString(2,maSP);
+	    					psTon.setInt(3, sl);
+	    					if(psTon.executeUpdate() == 0) {
+	    						throw new SQLException("Sản phẩm "+ maSP +" không đủ!");
+	    					}
+	    				}
+	    			}
+	    		}
+	    		//Cộng/Trừ điểm tích lũy
+	    		long diemDung = (long) giamGia;
+	    		if(diemDung > 0) {
+	    			String sqlTruDiem = "Update KhachHang Set diemTichLuy = diemTichLuy - ? "
+	    								+ "Where maKH = ? and diemTichLuy >= ?";
+	    			try(PreparedStatement ps = con.prepareStatement(sqlTruDiem)){
+	    				ps.setLong(1, diemDung);
+	    				ps.setString(2, maKH);
+	    				ps.setLong(3,diemDung);
+	    				if(ps.executeUpdate() == 0) {
+	    					throw new SQLException("Điểm tích lũy của khách hàng không đủ");
+	    				}
+	    			}
+	    		} else {
+	    			long diemCong = (long) (tongTien/10);
+	    			if(diemCong>0) {
+	    				String sqlCongDiem = "Update KhachHang Set diemTichLuy = diemTichLuy + ? "
+	    									+"Where maKH = ?";
+	    				try(PreparedStatement ps = con.prepareStatement(sqlCongDiem)){
+	    					ps.setLong(1, diemCong);
+	    					ps.setString(2, maKH);
+	    					ps.executeUpdate();
+	    				}
+	    			}
+	    		}
+	    		
+	    		// Đổi trạng thái lịch hẹn
+	    		if(maLH != null) {
+	    			String sqlLich = "Update LichHen Set trangThaiHen = ? "
+    						+ "Where maLH = ? and trangThaiHen = ?";
+		    		try(PreparedStatement ps = con.prepareStatement(sqlLich)){
+		    			ps.setString(1, TrangThai.DA_TIEP_NHAN.name());
+		    			ps.setString(2, maLH);
+		    			ps.setString(3, TrangThai.CHO_DEN_HEN.name());
+		    			if(ps.executeUpdate() == 0) {
+		    				throw new SQLException("Lịch hẹn không còn trạng thái chờ đến hẹn");
+		    			}
+		    		}
+	    		}
+	    		
+	    		
+	    		con.commit();
+	    		return true;
+	    		
+	    	} catch (SQLException e) {
+	    		con.rollback();
+	    		e.printStackTrace();
+	    		return false;
+	    	} finally {
+	    		con.setAutoCommit(auto);
+	    	}
 	    } catch (SQLException e) {
 	        e.printStackTrace();
 	        return false;

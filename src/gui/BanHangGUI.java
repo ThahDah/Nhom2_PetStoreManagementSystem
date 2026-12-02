@@ -663,7 +663,7 @@ public class BanHangGUI extends JPanel implements ChangeListener, ActionListener
 
 				        // Ô đang chứa String hoặc số sai -> ghi lại thành Integer chuẩn
 				        if (!(model.getValueAt(row, 3) instanceof Integer) || fixed != qty) {
-				            model.setValueAt(fixed, row, 3);   // kích hoạt lại listener
+				            model.setValueAt(fixed, row, 3);  
 				            return;
 				        }
 
@@ -770,9 +770,8 @@ public class BanHangGUI extends JPanel implements ChangeListener, ActionListener
 				    HoaDon hd = writeProductInvoiceToDB(TrangThai.CHUA_THANH_TOAN, giamGia);
 				    if (hd == null) return;
 
-				    ThanhToanGUI dlg = new ThanhToanGUI(
-				            SwingUtilities.getWindowAncestor(this), hd.getMaHD(), false);
-				    dlg.setVisible(true);   // modal: chạy tiếp khi dialog đóng
+				    ThanhToanGUI dlg = new ThanhToanGUI(SwingUtilities.getWindowAncestor(this), hd.getMaHD(), false);
+				    dlg.setVisible(true);   
 
 				    if (!dlg.isDaThanhToan()) {
 				        JOptionPane.showMessageDialog(this,

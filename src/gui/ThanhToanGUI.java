@@ -64,7 +64,7 @@ public class ThanhToanGUI extends JDialog implements ActionListener {
     private boolean dongOwner;
     private boolean daThanhToan = false;
     public ThanhToanGUI(Window owner, String maHD) {
-        this(owner, maHD, true);   // giữ hành vi cũ
+        this(owner, maHD, true);   
     }
 
     public ThanhToanGUI(Window owner, String maHD, boolean dongOwner) {
