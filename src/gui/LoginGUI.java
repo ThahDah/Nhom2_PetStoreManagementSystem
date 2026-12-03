@@ -72,7 +72,7 @@ public class LoginGUI extends JFrame implements ActionListener{
 		Dimension sizeTxTField = new Dimension(200,20);
 		
 		Box boxUserName = Box.createHorizontalBox();
-		JLabel lblUserName = new JLabel("Username:");
+		JLabel lblUserName = new JLabel("Tên tài khoản:");
 		lblUserName.setForeground(Color.white);
 		txtUserName = new JTextField();
 		txtUserName.setBorder(null);
@@ -82,7 +82,7 @@ public class LoginGUI extends JFrame implements ActionListener{
 		boxUserName.add(txtUserName);
 		
 		Box boxPassword = Box.createHorizontalBox();		
-		JLabel lblPassword = new JLabel("Password:");
+		JLabel lblPassword = new JLabel("Mật khẩu:");
 		lblPassword.setForeground(Color.white);
 		txtPassword = new JPasswordField();
 		txtPassword.setBorder(null);
@@ -91,16 +91,16 @@ public class LoginGUI extends JFrame implements ActionListener{
 		boxPassword.add(Box.createHorizontalStrut(10));
 		boxPassword.add(txtPassword);
 		
-		Box boxForgetPassword = Box.createHorizontalBox();
-		lblForgetPassword = new JLabel("Quên mật khẩu?");
-		lblForgetPassword.setForeground(Color.white);
-		boxForgetPassword.setBorder(new EmptyBorder(0,180,0,0));
-		boxForgetPassword.add(lblForgetPassword);
+//		Box boxForgetPassword = Box.createHorizontalBox();
+//		lblForgetPassword = new JLabel("Quên mật khẩu?");
+//		lblForgetPassword.setForeground(Color.white);
+//		boxForgetPassword.setBorder(new EmptyBorder(0,180,0,0));
+//		boxForgetPassword.add(lblForgetPassword);
 		
 		
 		boxForm.add(boxUserName);
 		boxForm.add(boxPassword);
-		boxForm.add(boxForgetPassword);
+//		boxForm.add(boxForgetPassword);
 		
 		
 		pnlCenter.add(boxForm);
@@ -127,8 +127,8 @@ public class LoginGUI extends JFrame implements ActionListener{
 		Object o = e.getSource();
 
 		if (o == btnExit) {
-			System.exit(1);
-		} else if (o == btnLogin) {
+			System.exit(0);
+		} else if (o == btnLogin || o == txtPassword) {
 			String tenTaiKhoan = txtUserName.getText().trim();
 			String matKhau = new String(txtPassword.getPassword());
 			if (tenTaiKhoan.isEmpty() || matKhau.isEmpty()) {
