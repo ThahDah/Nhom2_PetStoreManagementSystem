@@ -48,6 +48,7 @@ import entity.VaiTroTK;
 		private LichHenGUI lichHen_UI;
 		private NhanVienGUI nhanVien_UI;
 		
+		private TaiKhoanDAO tk_dao;
 		private NhanVien nhanVienDangNhap;
 		
 		private final String PANEL_BAN_HANG = "BanHang";
@@ -73,8 +74,9 @@ import entity.VaiTroTK;
 		private JButton btnDangXuat;
 		private JButton btnSelected = null;
 		private Object color;
-		public MainGUI(NhanVien nhanVienDangNhap) {
+		public MainGUI(NhanVien nhanVienDangNhap) throws SQLException, NghiepVuException {
 			this.nhanVienDangNhap = nhanVienDangNhap;
+			
 			try {
 				ConnectDB.getInstance().connect();
 				System.out.println("Connected!!!");
@@ -82,6 +84,9 @@ import entity.VaiTroTK;
 				e.printStackTrace();
 			}
 			
+			tk_dao = new TaiKhoanDAO();
+			TaiKhoan tk = tk_dao.timTaiKhoanTheoMaNV(nhanVienDangNhap.getMaNV());
+			String vaiTro = tk.getVaiTroTK().getMoTa();
 			setSize(1400,800);
 			setDefaultCloseOperation(EXIT_ON_CLOSE);
 			setLocationRelativeTo(null);
@@ -118,7 +123,7 @@ import entity.VaiTroTK;
 			boxTop.add(boxTitle);
 			
 			pnlTop.add(boxTop);
-			pnlTop.add(new PanelNhanVienInfo(nhanVienDangNhap, "Quản lý"), BorderLayout.EAST);
+			pnlTop.add(new PanelNhanVienInfo(nhanVienDangNhap,vaiTro), BorderLayout.EAST);
 			this.add(pnlTop, BorderLayout.NORTH);
 			
 			//========THANH MENU========
@@ -341,6 +346,7 @@ import entity.VaiTroTK;
 		}
 		
 		private void setSanPham() {
+			sanPham_UI.lamMoiDuLieu();
 		    cardLayout.show(pnlRight, PANEL_SAN_PHAM);
 		}
 		
@@ -401,6 +407,7 @@ import entity.VaiTroTK;
 			
 			if(o == btnBanHang) {
 				setBanHang();
+				
 			}
 			else if(o == btnSanPham) {
 				setSanPham();

@@ -68,6 +68,7 @@ public class SanPhamGUI extends JPanel implements ActionListener, MouseListener,
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
+    	
     	JPanel pnlTitle = new JPanel();
         JLabel lblTitle = new JLabel("Sản Phẩm");
         lblTitle.setFont(new Font("Arial",Font.BOLD,30));
@@ -227,6 +228,8 @@ public class SanPhamGUI extends JPanel implements ActionListener, MouseListener,
         txtGiaTu.addActionListener(this);
         txtGiaDen.addActionListener(this);
         cboLoaiTC.addActionListener(this);
+        xoaTrangForm();
+        loadTableData();
     }
   
 	@Override
@@ -569,5 +572,13 @@ public class SanPhamGUI extends JPanel implements ActionListener, MouseListener,
 		result = pattern.matcher(temp).replaceAll("");
 
 		return result;
+	}
+	public void lamMoiDuLieu() {
+	    txtTimMaSP.setText("");
+	    txtTimTenSP.setText("");
+	    txtGiaTu.setText("");
+	    txtGiaDen.setText("");
+	    xoaTrangForm();
+	    loadTableData();
 	}
 }
