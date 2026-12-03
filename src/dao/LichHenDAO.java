@@ -302,7 +302,8 @@ public class LichHenDAO {
 	                tc.setMaThuCung(rs.getString("maThuCung"));
 	                tc.setTenThuCung(rs.getString("tenThuCung"));
 	                tc.setLoai(Loai.valueOf(rs.getString("loai")));
-	                tc.setCanNang(rs.getDouble("canNang"));
+//	                tc.setCanNang(rs.getDouble("canNang"));
+	                tc.setCanNang(Math.round(rs.getDouble("canNang") * 100.0) / 100.0);
 
 	                DichVu dv = new DichVu(rs.getString("maDV"), rs.getString("tenDV"),
 	                        rs.getDouble("giaTieuChuan"));

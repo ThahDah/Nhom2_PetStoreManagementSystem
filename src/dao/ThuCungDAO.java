@@ -45,12 +45,17 @@ public class ThuCungDAO {
 		}
 	}
 	
+	static double docCanNang(ResultSet rs) throws SQLException {
+		return Math.round(rs.getDouble("canNang") * 100.0) / 100.0;
+	}
+	
 	/* doc ResultSet de chuyen ThuCung thanh doi tuong */
 	static ThuCung taoThuCung(ResultSet rs, KhachHang chuSoHuu) throws SQLException {
 		return new ThuCung(rs.getString("maThuCung"), 
 				rs.getString("tenThuCung"),
 				Loai.valueOf(rs.getString("loai")), 
-				rs.getDouble("canNang"), 
+//				rs.getDouble("canNang"), 
+				docCanNang(rs),
 				rs.getString("ghiChu"),
 				DoHungDu.valueOf(rs.getString("doHungDu")),
 				chuSoHuu);
@@ -79,7 +84,8 @@ public class ThuCungDAO {
 	            String loaiStr = rs.getString("loai"); 
 	            Loai loai = Loai.valueOf(loaiStr.trim()); 
 	            
-	            double canNang = rs.getDouble("canNang");
+//	            double canNang = rs.getDouble("canNang");
+	            double canNang = docCanNang(rs);
 	            String ghiChu = rs.getString("ghiChu");
 	            
 //	            String trangThaiTCStr = rs.getString("trangThaiThuCung");
@@ -122,7 +128,8 @@ public class ThuCungDAO {
 	            String loaiStr = rs.getString("loai"); 
 	            Loai loai = Loai.valueOf(loaiStr.trim()); 
 	            
-	            double canNang = rs.getDouble("canNang");
+//	            double canNang = rs.getDouble("canNang");
+	            double canNang = docCanNang(rs);
 	            String ghiChu = rs.getString("ghiChu");
 	            
 //	            String trangThaiTCStr = rs.getString("trangThaiThuCung");
@@ -215,7 +222,8 @@ public class ThuCungDAO {
 	            String loaiStr = rs.getString("loai"); 
 	            Loai loai = Loai.valueOf(loaiStr.trim()); 
 	            
-	            double canNang = rs.getDouble("canNang");
+//	            double canNang = rs.getDouble("canNang");
+	            double canNang = docCanNang(rs);
 	            String ghiChu = rs.getString("ghiChu");
 	            
 //	            String trangThaiTCStr = rs.getString("trangThaiThuCung");
