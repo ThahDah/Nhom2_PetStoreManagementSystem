@@ -560,12 +560,12 @@ public class TaoLichHenGUI extends JDialog implements ActionListener {
 //				txtCanNang.selectAll();
 //				return;
 //			}
-			LocalDate ngayHen = docNgayHen();
-			if (ngayHen == null) {
-//				txtNgayHen.requestFocus();
-				dateNgayHen.requestFocus();
-				return;
-			}
+//			LocalDate ngayHen = docNgayHen();
+//			if (ngayHen == null) {
+////				txtNgayHen.requestFocus();
+//				dateNgayHen.requestFocus();
+//				return;
+//			}
 			for (ChiTietLichHen chiTiet : dsChiTietTam) {
 				boolean cungThuCung = chiTiet.getThuCung().equals(thuCung);
 				boolean cungDichVu = chiTiet.getDichVu().getMaDV().equals(dichVu.getMaDV());
@@ -580,15 +580,29 @@ public class TaoLichHenGUI extends JDialog implements ActionListener {
 //			thuCung.setCanNang(canNang);
 //			thuCung.setDoHungDu((DoHungDu) cbDoHungDu.getSelectedItem());
 
-			try {
-				lichHenDAO.kiemTraDatLich(thuCung, dichVu, ngayHen);
-			} catch (NghiepVuException ex) {
-				JOptionPane.showMessageDialog(this, ex.getMessage(), "Thông báo", JOptionPane.WARNING_MESSAGE);
-				return;
-			} catch (SQLException ex) {
-				JOptionPane.showMessageDialog(this, "Lỗi truy cập CSDL: " + ex.getMessage(), "Lỗi",
-						JOptionPane.ERROR_MESSAGE);
-				return;
+//			try {
+//				lichHenDAO.kiemTraDatLich(thuCung, dichVu, ngayHen);
+//			} catch (NghiepVuException ex) {
+//				JOptionPane.showMessageDialog(this, ex.getMessage(), "Thông báo", JOptionPane.WARNING_MESSAGE);
+//				return;
+//			} catch (SQLException ex) {
+//				JOptionPane.showMessageDialog(this, "Lỗi truy cập CSDL: " + ex.getMessage(), "Lỗi",
+//						JOptionPane.ERROR_MESSAGE);
+//				return;
+//			}
+			Date ngayChon = dateNgayHen.getDate();
+			if (ngayChon != null) {
+				LocalDate ngayHen = ngayChon.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
+				try {
+					lichHenDAO.kiemTraDatLich(thuCung, dichVu, ngayHen);
+				} catch (NghiepVuException ex) {
+					JOptionPane.showMessageDialog(this, ex.getMessage(), "Thông báo", JOptionPane.WARNING_MESSAGE);
+					return;
+				} catch (SQLException ex) {
+					JOptionPane.showMessageDialog(this, "Lỗi truy cập CSDL: " + ex.getMessage(), "Lỗi",
+							JOptionPane.ERROR_MESSAGE);
+					return;
+				}
 			}
 
 			dsChiTietTam.add(new ChiTietLichHen(null, thuCung, dichVu, 0));
