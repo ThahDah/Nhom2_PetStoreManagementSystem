@@ -4,6 +4,7 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import common.PasswordUtil;
 
 import connectDB.ConnectDB;
 import entity.NhanVien;
@@ -25,7 +26,7 @@ public class TaiKhoanDAO {
 			stm.setString(1, tenTaiKhoan);
 			try (ResultSet rs = stm.executeQuery()) {
 				// sai ten hoac sai mat khau deu bao chung mot thong bao
-				if (!rs.next() || !matKhau.equals(rs.getString("matKhau").trim())) {
+				if (!rs.next() || !PasswordUtil.checkPassword(matKhau, rs.getString("matKhau").trim())) {
 					throw new NghiepVuException("Sai tên tài khoản hoặc mật khẩu");
 				}
 				if (!"HOAT_DONG".equals(rs.getString("trangThaiTK").trim())) {
