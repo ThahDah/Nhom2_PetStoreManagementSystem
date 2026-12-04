@@ -312,11 +312,11 @@ public class BanHangGUI extends JPanel implements ChangeListener, ActionListener
 	    	     txtFindProduct.setMaximumSize(new Dimension(Integer.MAX_VALUE, 48));
 	    	     
 	    	     // ---  Bảng danh sách sản phẩm đang chọn ---
-	    	     String[] cols = {"Mã sản phẩm", "Tên sản phẩm", "Tồn kho", "Số lượng", "Đơn giá", "Thành tiền", ""};
+	    	     String[] cols = {"Mã sản phẩm", "Tên sản phẩm", "Tồn kho", "", "Số lượng", "", "Đơn giá", "Thành tiền", ""};
 	    	     model = new DefaultTableModel(cols, 0) {
 	    	         @Override
 	    	         public boolean isCellEditable(int row, int col) {
-	    	             return col == 3;   // Thiết lập chỉ cột Số lượng được sửa
+	    	             return col == 4;   // chỉ cột Số lượng được sửa
 	    	         }
 	    	     };
 	    	     
@@ -345,30 +345,57 @@ public class BanHangGUI extends JPanel implements ChangeListener, ActionListener
 	    	     
 	    	     DefaultTableCellRenderer center = new DefaultTableCellRenderer();
 	    	     center.setHorizontalAlignment(SwingConstants.CENTER);
+
 	    	     DefaultTableCellRenderer right = new DefaultTableCellRenderer() {
-	    	    	 	// Anonymous Class chỉnh sửa trực tiếp Class DefaultTableCellRenderer
-	    	    	    @Override
-	    	    	    protected void setValue(Object v) {
-	    	    	        setText(v instanceof Number ? DinhDang.TIEN.format(((Number) v).longValue()) : "");
-	    	    	    }
-	    	    	};
+	    	         @Override
+	    	         protected void setValue(Object v) {
+	    	             setText(v instanceof Number ? DinhDang.TIEN.format(((Number) v).longValue()) : "");
+	    	         }
+	    	     };
 	    	     right.setHorizontalAlignment(SwingConstants.RIGHT);
-	    	     
+
+	    	     // Renderer cho nút − và +
+	    	     DefaultTableCellRenderer minus = new DefaultTableCellRenderer();
+	    	     minus.setHorizontalAlignment(SwingConstants.CENTER);
+	    	     minus.setFont(new Font("Segoe UI", Font.BOLD, 20));
+	    	     minus.setForeground(ORANGE);
+	    	     minus.setText("−");
+	    	     DefaultTableCellRenderer plus = new DefaultTableCellRenderer() {
+	    	         @Override
+	    	         protected void setValue(Object v) { setText("+"); }
+	    	     };
+	    	     plus.setHorizontalAlignment(SwingConstants.CENTER);
+	    	     plus.setFont(new Font("Segoe UI", Font.BOLD, 20));
+	    	     plus.setForeground(ORANGE);
+	    	     DefaultTableCellRenderer minusR = new DefaultTableCellRenderer() {
+	    	         @Override
+	    	         protected void setValue(Object v) { setText("−"); }
+	    	     };
+	    	     minusR.setHorizontalAlignment(SwingConstants.CENTER);
+	    	     minusR.setFont(new Font("Segoe UI", Font.BOLD, 20));
+	    	     minusR.setForeground(ORANGE);
+
 	    	     TableColumnModel cm = tblProductList.getColumnModel();
 	    	     cm.getColumn(2).setCellRenderer(center);
-	    	     cm.getColumn(3).setCellRenderer(center);
-	    	     cm.getColumn(4).setCellRenderer(right);
-	    	     cm.getColumn(5).setCellRenderer(right);
-	    	     cm.getColumn(6).setCellRenderer(trash); 
-	    	     
+	    	     cm.getColumn(3).setCellRenderer(minusR);
+	    	     cm.getColumn(4).setCellRenderer(center);
+	    	     cm.getColumn(5).setCellRenderer(plus);
+	    	     cm.getColumn(6).setCellRenderer(right);
+	    	     cm.getColumn(7).setCellRenderer(right);
+	    	     cm.getColumn(8).setCellRenderer(trash);
+
 	    	     cm.getColumn(0).setPreferredWidth(110);
-	    	     cm.getColumn(1).setPreferredWidth(300);
-	    	     cm.getColumn(2).setPreferredWidth(80);
-	    	     cm.getColumn(3).setPreferredWidth(100);
-	    	     cm.getColumn(4).setPreferredWidth(110);
-	    	     cm.getColumn(5).setPreferredWidth(120);
-	    	     cm.getColumn(6).setPreferredWidth(30);
-	    	     cm.getColumn(6).setMaxWidth(30);
+	    	     cm.getColumn(1).setPreferredWidth(280);
+	    	     cm.getColumn(2).setPreferredWidth(70);
+	    	     cm.getColumn(3).setPreferredWidth(36);
+	    	     cm.getColumn(3).setMaxWidth(36);
+	    	     cm.getColumn(4).setPreferredWidth(70);
+	    	     cm.getColumn(5).setPreferredWidth(36);
+	    	     cm.getColumn(5).setMaxWidth(36);
+	    	     cm.getColumn(6).setPreferredWidth(110);
+	    	     cm.getColumn(7).setPreferredWidth(120);
+	    	     cm.getColumn(8).setPreferredWidth(30);
+	    	     cm.getColumn(8).setMaxWidth(30);
 	    	     
 	    	     JScrollPane scroll = new JScrollPane(tblProductList);
 	    	     scroll.getViewport().setBackground(Color.WHITE);
@@ -600,11 +627,11 @@ public class BanHangGUI extends JPanel implements ChangeListener, ActionListener
 				    // Đã có trong bảng -> tăng số lượng thêm 1
 				    for (int i = 0; i < model.getRowCount(); i++) {
 				        if (model.getValueAt(i, 0).equals(sp.getMaSP())) {
-				            int qty = Integer.parseInt(model.getValueAt(i, 3).toString());
+				            int qty = Integer.parseInt(model.getValueAt(i, 4).toString());
 				            if (qty >= sp.getSoLuongTon()) {
 				                JOptionPane.showMessageDialog(null, "Số lượng đã đạt tối đa tồn kho!");
 				            } else {
-				                model.setValueAt(qty + 1, i, 3);
+				                model.setValueAt(qty + 1, i, 4);
 				            }
 				            txtFindProduct.setText("");
 				            txtFindProduct.requestFocusInWindow();
@@ -614,7 +641,7 @@ public class BanHangGUI extends JPanel implements ChangeListener, ActionListener
 
 				    // Chưa có -> thêm hàng mới (đơn giá = giaBan)
 				    long gia = Math.round(sp.getGiaBan());
-				    model.addRow(new Object[]{sp.getMaSP(), sp.getTenSP(), sp.getSoLuongTon(), 1, gia, gia, ""});
+				    model.addRow(new Object[]{sp.getMaSP(), sp.getTenSP(), sp.getSoLuongTon(),"", 1,"", gia, gia, ""});
 				    txtFindProduct.setText("");
 				    txtFindProduct.requestFocusInWindow();
 				}
@@ -632,10 +659,32 @@ public class BanHangGUI extends JPanel implements ChangeListener, ActionListener
 			  public void mouseClicked(MouseEvent e) {
 				  int row = tblProductList.rowAtPoint(e.getPoint());
 			        int col = tblProductList.columnAtPoint(e.getPoint());
-			        if (row >= 0 && col == 6) {
-			        	int ok = JOptionPane.showConfirmDialog(null,
-			        	            "Xóa sản phẩm này khỏi hóa đơn?", "Xác nhận", JOptionPane.YES_NO_OPTION);
-			        	if (ok != JOptionPane.YES_OPTION) return;
+			        if (row < 0) return;
+//			        if (row >= 0 && col == 6) {
+//			        	int ok = JOptionPane.showConfirmDialog(null,
+//			        	            "Xóa sản phẩm này khỏi hóa đơn?", "Xác nhận", JOptionPane.YES_NO_OPTION);
+//			        	if (ok != JOptionPane.YES_OPTION) return;
+//			            if (tblProductList.isEditing()) tblProductList.getCellEditor().stopCellEditing();
+//			            model.removeRow(row);
+//			        }
+			        //Thêm nút +/- số lượng giúp thao tác nhanh hơn	
+			        if (col == 3 || col == 5) {                       // nút − hoặc +
+			            if (tblProductList.isEditing()) tblProductList.getCellEditor().stopCellEditing();
+			            int stock = Integer.parseInt(model.getValueAt(row, 2).toString());
+			            int qty = Integer.parseInt(model.getValueAt(row, 4).toString());
+			            if (col == 3) {                               // giảm
+			                if (qty > 1) model.setValueAt(qty - 1, row, 4);
+			            } else {                                      // tăng
+			                if (qty < stock) {
+			                    model.setValueAt(qty + 1, row, 4);
+			                } else {
+			                    JOptionPane.showMessageDialog(null, "Số lượng đã đạt tối đa tồn kho!");
+			                }
+			            }
+			        } else if (col == 8) {                            
+			            int ok = JOptionPane.showConfirmDialog(null,
+			                    "Xóa sản phẩm này khỏi hóa đơn?", "Xác nhận", JOptionPane.YES_NO_OPTION);
+			            if (ok != JOptionPane.YES_OPTION) return;
 			            if (tblProductList.isEditing()) tblProductList.getCellEditor().stopCellEditing();
 			            model.removeRow(row);
 			        }
@@ -653,7 +702,7 @@ public class BanHangGUI extends JPanel implements ChangeListener, ActionListener
 
 				        int qty;
 				        try {
-				            qty = Integer.parseInt(model.getValueAt(row, 3).toString().trim());
+				            qty = Integer.parseInt(model.getValueAt(row, 4).toString().trim());
 				        } catch (NumberFormatException ex) {
 				            qty = 1;   
 				        }
@@ -662,13 +711,13 @@ public class BanHangGUI extends JPanel implements ChangeListener, ActionListener
 				        int fixed = Math.max(1, Math.min(qty, stock)); 
 
 				        // Ô đang chứa String hoặc số sai -> ghi lại thành Integer chuẩn
-				        if (!(model.getValueAt(row, 3) instanceof Integer) || fixed != qty) {
-				            model.setValueAt(fixed, row, 3);  
+				        if (!(model.getValueAt(row, 4) instanceof Integer) || fixed != qty) {
+				            model.setValueAt(fixed, row, 4);  
 				            return;
 				        }
 
-				        long price = Long.parseLong(model.getValueAt(row, 4).toString());
-				        model.setValueAt(price * fixed, row, 5);
+				        long price = Long.parseLong(model.getValueAt(row, 6).toString());
+				        model.setValueAt(price * fixed, row, 7);
 				        return;
 				    }
 				    recalcTotals();
@@ -677,7 +726,7 @@ public class BanHangGUI extends JPanel implements ChangeListener, ActionListener
 			  private long getSubtotal() {
 			      long s = 0;
 			      for (int i = 0; i < model.getRowCount(); i++) {
-			          s += Long.parseLong(model.getValueAt(i, 5).toString());
+			          s += Long.parseLong(model.getValueAt(i, 7).toString());
 			      }
 			      return s;
 			  }
@@ -695,7 +744,7 @@ public class BanHangGUI extends JPanel implements ChangeListener, ActionListener
 			  private void recalcTotals() {
 			      int totalQty = 0;
 			      for (int i = 0; i < model.getRowCount(); i++) {
-			          totalQty += Integer.parseInt(model.getValueAt(i, 3).toString());
+			          totalQty += Integer.parseInt(model.getValueAt(i, 4).toString());
 			      }
 			      long subTotal = getSubtotal();
 			      discount = getDiscount(subTotal);
@@ -737,8 +786,8 @@ public class BanHangGUI extends JPanel implements ChangeListener, ActionListener
 			      for (int i = 0; i < model.getRowCount(); i++) {
 			          SanPham sp = new SanPham();
 			          sp.setMaSP(model.getValueAt(i, 0).toString());
-			          int soLuong = Integer.parseInt(model.getValueAt(i, 3).toString());
-			          double donGia = Double.parseDouble(model.getValueAt(i, 4).toString());
+			          int soLuong = Integer.parseInt(model.getValueAt(i, 4).toString());
+			          double donGia = Double.parseDouble(model.getValueAt(i, 6).toString());
 			          dsCT.add(new ChiTietHoaDon(null, null, sp, soLuong, donGia));
 			      }
 			      return dsCT;
