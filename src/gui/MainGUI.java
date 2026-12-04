@@ -1,31 +1,34 @@
 package gui;
 	
-	import java.awt.BorderLayout;
-	import java.awt.CardLayout;
-	import java.awt.Color;
-	import java.awt.Dimension;
-	import java.awt.Font;
-	import java.awt.GridLayout;
-	import java.awt.Image;
-	import java.awt.event.ActionEvent;
-	import java.awt.event.ActionListener;
+import java.awt.BorderLayout;
+import java.awt.CardLayout;
+import java.awt.Color;
+import java.awt.Dimension;
+import java.awt.Font;
+import java.awt.GridLayout;
+import java.awt.Image;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
 import java.awt.event.KeyEvent;
 import java.sql.SQLException;
 
 import javax.swing.BorderFactory;
-	import javax.swing.Box;
-	import javax.swing.BoxLayout;
-	import javax.swing.ImageIcon;
-	import javax.swing.JButton;
-	import javax.swing.JFrame;
-	import javax.swing.JLabel;
+import javax.swing.Box;	
+import javax.swing.BoxLayout;
+import javax.swing.ImageIcon;
+import javax.swing.JButton;
+import javax.swing.JFrame;
+import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
-	import javax.swing.SwingConstants;
-	import javax.swing.UIManager;
-	import javax.swing.border.Border;
-	
-	import connectDB.ConnectDB;
+import javax.swing.SwingConstants;
+import javax.swing.UIManager;
+import javax.swing.border.Border;
+
+import com.formdev.flatlaf.extras.FlatSVGIcon;
+
+import common.IconUtil;
+import connectDB.ConnectDB;
 import custom_gui.PanelNhanVienInfo;
 import dao.NghiepVuException;
 import dao.TaiKhoanDAO;
@@ -77,6 +80,8 @@ import entity.VaiTroTK;
 		private JButton btnDangXuat;
 		private JButton btnSelected = null;
 		private Object color;
+		
+		private IconUtil icon;
 		public MainGUI(NhanVien nhanVienDangNhap) throws SQLException, NghiepVuException {
 			this.nhanVienDangNhap = nhanVienDangNhap;
 			
@@ -86,6 +91,8 @@ import entity.VaiTroTK;
 			} catch (Exception e) {
 				e.printStackTrace();
 			}
+			
+			icon = new IconUtil();
 			
 			tk_dao = new TaiKhoanDAO();
 			TaiKhoan tk = tk_dao.timTaiKhoanTheoMaNV(nhanVienDangNhap.getMaNV());
@@ -105,25 +112,31 @@ import entity.VaiTroTK;
 			//========HEADER========
 			JPanel pnlTop = new JPanel(new BorderLayout());
 			pnlTop.setBackground(Color.white);
-			pnlTop.setBorder(lineBorder);
+			pnlTop.setBorder(BorderFactory.createCompoundBorder(
+				    BorderFactory.createMatteBorder(0, 0, 1, 0, new Color(225, 225, 225)),
+				    BorderFactory.createEmptyBorder(8, 15, 8, 15)));
 			
 			Box boxTop = Box.createHorizontalBox();
 			boxTop.setOpaque(false);
 			
 			//Logo cửa hàng và tên cửa hàng
-			ImageIcon logo = new ImageIcon("img/logo/logo_pet_shop.png");
-			JLabel lblLogoCuaHang = new JLabel(setImg(logo, 40, 40));
+			
+			JLabel lblLogoCuaHang = new JLabel(icon.taoIconTuFile("img/logo/logo_pet_shop.svg", 40));
 			
 			Box boxTitle = Box.createVerticalBox();
 			JLabel lblBrandName = new JLabel("LAND");
-			lblBrandName.setFont(new Font("Arial",Font.BOLD,18));
+			lblBrandName.setFont(new Font("Segoe UI", Font.BOLD, 20));
+			lblBrandName.setForeground(new Color(27, 94, 32));
 			JLabel lblSlogan = new JLabel("Nơi thú cưng được yêu thương");
 			lblSlogan.setFont(new Font("Arial",Font.ITALIC,13));
+			lblSlogan.setForeground(Color.GRAY);
 			boxTitle.add(lblBrandName);
 			boxTitle.add(lblSlogan);
 			
 			boxTop.add(lblLogoCuaHang);
+			boxTop.add(Box.createHorizontalStrut(10));
 			boxTop.add(boxTitle);
+
 			
 			pnlTop.add(boxTop);
 			pnlTop.add(new PanelNhanVienInfo(nhanVienDangNhap,vaiTro), BorderLayout.EAST);
@@ -140,9 +153,8 @@ import entity.VaiTroTK;
 			pnlTab.setOpaque(false);
 			
 			//Nút bán hàng
-			ImageIcon cartIcon = new ImageIcon("img/icon/icon_cart_shopping.png");
 			btnBanHang = new JButton("Bán hàng");
-			btnBanHang.setIcon(setImg(cartIcon, 20, 20));
+			btnBanHang.setIcon(icon.taoIconTuFile("img/icon/icon_cart.svg"));
 			btnBanHang.setBorderPainted(false);
 			btnBanHang.setOpaque(false);
 			btnBanHang.setFocusPainted(false);
@@ -152,9 +164,8 @@ import entity.VaiTroTK;
 			btnBanHang.setBorder(BorderFactory.createEmptyBorder(5, 20, 5, 5));
 			
 			//Nút Sản phẩm
-			ImageIcon productIcon = new ImageIcon("img/icon/icon_product.png");
 			btnSanPham = new JButton("Sản phẩm");
-			btnSanPham.setIcon(setImg(productIcon, 20, 20));
+			btnSanPham.setIcon(icon.taoIconTuFile("img/icon/icon_product.svg"));
 			btnSanPham.setBorderPainted(false);
 			btnSanPham.setFocusPainted(false);
 			btnSanPham.setContentAreaFilled(false);
@@ -163,9 +174,8 @@ import entity.VaiTroTK;
 			btnSanPham.setBorder(BorderFactory.createEmptyBorder(5, 20, 5, 5));	
 			
 			//Nút hóa đơn
-			ImageIcon invoiceIcon = new ImageIcon("img/icon/icon_invoice.png");
 			btnHoaDon = new JButton("Hóa đơn");
-			btnHoaDon.setIcon(setImg(invoiceIcon, 20, 20));
+			btnHoaDon.setIcon(icon.taoIconTuFile("img/icon/icon_invoice.svg"));
 			btnHoaDon.setBorderPainted(false);
 			btnHoaDon.setFocusPainted(false);
 			btnHoaDon.setContentAreaFilled(false);
@@ -175,9 +185,8 @@ import entity.VaiTroTK;
 			
 			
 			//Nút Khách hàng
-			ImageIcon customerIcon = new ImageIcon("img/icon/icon_customer.png");
 			btnKhachHang = new JButton("Khách hàng");
-			btnKhachHang.setIcon(setImg(customerIcon, 20, 20));
+			btnKhachHang.setIcon(icon.taoIconTuFile("img/icon/icon_customer.svg"));
 			btnKhachHang.setBorderPainted(false);
 			btnKhachHang.setFocusPainted(false);
 			btnKhachHang.setContentAreaFilled(false);
@@ -186,9 +195,8 @@ import entity.VaiTroTK;
 			btnKhachHang.setBorder(BorderFactory.createEmptyBorder(5, 20, 5, 5));
 			
 			//Nút Thống kê
-			ImageIcon statisticalIcon = new ImageIcon("img/icon/icon_statistical.png");
 			btnThongKe = new JButton("Thông kê");
-			btnThongKe.setIcon(setImg(statisticalIcon, 20, 20));
+			btnThongKe.setIcon(icon.taoIconTuFile("img/icon/icon_statistical.svg"));
 			btnThongKe.setBorderPainted(false);
 			btnThongKe.setFocusPainted(false);
 			btnThongKe.setContentAreaFilled(false);
@@ -197,9 +205,8 @@ import entity.VaiTroTK;
 			btnThongKe.setBorder(BorderFactory.createEmptyBorder(5, 20, 5, 5));
 			
 			//Nút Dịch vụ
-			ImageIcon serviceIcon = new ImageIcon("img/icon/icon_service.png");
 			btnDichVu = new JButton("Dịch vụ");
-			btnDichVu.setIcon(setImg(serviceIcon, 20, 20));
+			btnDichVu.setIcon(icon.taoIconTuFile("img/icon/icon_service.svg"));
 			btnDichVu.setBorderPainted(false);
 			btnDichVu.setFocusPainted(false);
 			btnDichVu.setContentAreaFilled(false);
@@ -208,9 +215,8 @@ import entity.VaiTroTK;
 			btnDichVu.setBorder(BorderFactory.createEmptyBorder(5, 20, 5, 5));
 			
 			//Nút thú cưng	
-			ImageIcon petIcon = new ImageIcon("img/icon/icon_pet.png");
 			btnThuCung = new JButton("Thú cưng");
-			btnThuCung.setIcon(setImg(petIcon, 20, 20));
+			btnThuCung.setIcon(icon.taoIconTuFile("img/icon/icon_pet.svg"));
 			btnThuCung.setBorderPainted(false);
 			btnThuCung.setFocusPainted(false);
 			btnThuCung.setContentAreaFilled(false);
@@ -220,9 +226,8 @@ import entity.VaiTroTK;
 			
 			
 			//Nút tạo lịch hẹn
-			ImageIcon appointmentIcon = new ImageIcon("img/icon/icon_appointment.png");
 			btnLichHen = new JButton("Lịch hẹn");
-			btnLichHen.setIcon(setImg(appointmentIcon, 20, 20));
+			btnLichHen.setIcon(icon.taoIconTuFile("img/icon/icon_appointment.svg"));
 			btnLichHen.setBorderPainted(false);
 			btnLichHen.setFocusPainted(false);
 			btnLichHen.setContentAreaFilled(false);
@@ -231,9 +236,8 @@ import entity.VaiTroTK;
 			btnLichHen.setBorder(BorderFactory.createEmptyBorder(5, 20, 5, 5));
 			
 			//Nút nhân viên
-			ImageIcon empIcon = new ImageIcon("img/icon/icon_employee.png");
 			btnNhanVien = new JButton("Nhân viên");
-			btnNhanVien.setIcon(setImg(empIcon, 20, 20));
+			btnNhanVien.setIcon(icon.taoIconTuFile("img/icon/icon_employee.svg"));
 			btnNhanVien.setBorderPainted(false);
 			btnNhanVien.setFocusPainted(false);
 			btnNhanVien.setContentAreaFilled(false);
@@ -242,9 +246,9 @@ import entity.VaiTroTK;
 			btnNhanVien.setBorder(BorderFactory.createEmptyBorder(5, 20, 5, 5));
 			
 			//Nút Trợ giúp
-			ImageIcon helpIcon = new ImageIcon("img/icon/icon_help.png");
+
 			btnTroGiup = new JButton("Trợ giúp");
-			btnTroGiup.setIcon(setImg(helpIcon, 20, 20));
+			btnTroGiup.setIcon(icon.taoIconTuFile("img/icon/icon_help.svg"));
 			btnTroGiup.setBorderPainted(false);
 			btnTroGiup.setFocusPainted(false);
 			btnTroGiup.setContentAreaFilled(false);
@@ -252,9 +256,8 @@ import entity.VaiTroTK;
 			btnTroGiup.setIconTextGap(15); 
 			btnTroGiup.setBorder(BorderFactory.createEmptyBorder(5, 20, 5, 5));
 					
-			ImageIcon iconExit = new ImageIcon("img/icon/icon_exit.png");
 			btnDangXuat = new JButton("Đăng xuất");
-			btnDangXuat.setIcon(setImg(iconExit, 15, 15));
+			btnDangXuat.setIcon(icon.taoIconTuFile("img/icon/icon_exit.svg"));
 			btnDangXuat.setBorderPainted(false);
 			btnDangXuat.setContentAreaFilled(false);
 			btnDangXuat.setForeground(Color.red);
@@ -271,7 +274,7 @@ import entity.VaiTroTK;
 			pnlTab.add(btnThuCung);
 			pnlTab.add(btnLichHen);
 			pnlTab.add(btnNhanVien);
-			pnlTab.add(Box.createVerticalStrut(45));
+			pnlTab.add(Box.createVerticalStrut(40));
 			pnlTab.add(btnTroGiup); 
 			pnlTab.add(btnDangXuat);
 			
@@ -492,7 +495,7 @@ import entity.VaiTroTK;
 		    
 		    pnlTab.remove(btnTroGiup);
 		    pnlTab.remove(btnDangXuat);
-		    while (pnlTab.getComponentCount() < 10) {
+		    while (pnlTab.getComponentCount() < 11) {
 		        pnlTab.add(new JLabel());
 		    }
 		    pnlTab.add(btnTroGiup);

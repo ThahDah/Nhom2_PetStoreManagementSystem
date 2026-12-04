@@ -22,7 +22,7 @@ import javax.swing.JScrollPane;
 import javax.swing.SwingConstants;
 
 public class TroGiupGUI extends JPanel {
-	// Đường dẫn file PDF (đặt trong thư mục project)
+	
 	private static final String DUONG_DAN_PDF = "src/docs/huong_dan_su_dung.pdf";
 
 	private JButton btnMoPDF;

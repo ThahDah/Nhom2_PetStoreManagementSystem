@@ -24,6 +24,7 @@ import java.util.Set;
 import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
+import javax.swing.Icon;
 import javax.swing.ImageIcon;
 import javax.swing.JButton;
 import javax.swing.JCheckBox;
@@ -53,6 +54,7 @@ import javax.swing.SwingUtilities;
 import com.formdev.flatlaf.icons.FlatSearchIcon;
 
 import common.DinhDang;
+import common.IconUtil;
 import common.ImageUtils;
 import dao.HoaDonDAO;
 import dao.KhachHangDAO;
@@ -91,7 +93,8 @@ public class BanHangGUI extends JPanel implements ChangeListener, ActionListener
 	    private SanPhamDAO sp_dao;
 	    private KhachHangDAO kh_dao;
 	    private NhanVien nhanVienDangNhap;
-
+	    
+	    private IconUtil icon = new IconUtil();
 	   public BanHangGUI(NhanVien nhanVienDangNhap) {
 		   this.nhanVienDangNhap = nhanVienDangNhap;  
 		   setLayout(new BorderLayout());
@@ -335,12 +338,10 @@ public class BanHangGUI extends JPanel implements ChangeListener, ActionListener
 	    	    		 							true); // Kết thúc việc edit khi focus vào ô khác
 	    	     tblProductList.addMouseListener(this);
 	    	     
-	    	     ImageUtils IU = new ImageUtils();
-	    	     ImageIcon deleteIcon = new ImageIcon("img/icon/icon_delete.png");
-	    	     deleteIcon = IU.setImg(deleteIcon, 20, 20); 
+	    	  
 	    	     DefaultTableCellRenderer trash = new DefaultTableCellRenderer(); //CellRenderer là quy định các ô đó hiển thị
 	    	     trash.setHorizontalAlignment(SwingConstants.CENTER);
-	    	     trash.setIcon(deleteIcon);
+	    	     trash.setIcon(icon.taoIconTuFile("img/icon/icon_delete.svg"));
 	    	     trash.setText("");
 	    	     
 	    	     DefaultTableCellRenderer center = new DefaultTableCellRenderer();
@@ -540,9 +541,9 @@ public class BanHangGUI extends JPanel implements ChangeListener, ActionListener
 	    		    // --- Box nút Thanh toán và Lưu hóa đơn ---
 	    		    Box boxButtonProduct = Box.createVerticalBox();
 	    		    
-	    		    ImageIcon receipt = new ImageIcon("img/icon/icon_receipt.png");
+	    		 
 	    		    btnConfirm = new JButton("Xác nhận & tạo hóa đơn");
-	    		    btnConfirm.setIcon(IU.setImg(receipt, 30, 30));
+	    		    btnConfirm.setIcon(icon.taoIconTuFile("img/icon/icon_receipt.svg", 30));
 	    		    btnConfirm.setFont(new Font("Segoe UI", Font.BOLD, 16));
 	    		    btnConfirm.setForeground(Color.WHITE);
 	    		    btnConfirm.setBackground(ORANGE);
@@ -550,9 +551,9 @@ public class BanHangGUI extends JPanel implements ChangeListener, ActionListener
 	    		    btnConfirm.putClientProperty("FlatLaf.style", "arc: 16; borderWidth: 0");
 	    		    btnConfirm.setPreferredSize(new Dimension(100, 46));
 	    		    
-	    		    ImageIcon save = new ImageIcon("img/icon/icon_save.png");
+	    		    
 	    		    btnSaveProductInvoice = new JButton("Lưu hóa đơn");
-	    		    btnSaveProductInvoice.setIcon(IU.setImg(save, 30, 30));
+	    		    btnSaveProductInvoice.setIcon(icon.taoIconTuFile("img/icon/icon_save.svg", 30));
 	    		    btnSaveProductInvoice.setFont(new Font("Segoe UI", Font.BOLD, 16));
 	    		    btnSaveProductInvoice.setForeground(Color.WHITE);
 	    		    btnSaveProductInvoice.setBackground(Color.BLUE);
@@ -696,7 +697,7 @@ public class BanHangGUI extends JPanel implements ChangeListener, ActionListener
 
 			  @Override
 			  public void tableChanged(TableModelEvent e) {
-				  if (e.getType() == TableModelEvent.UPDATE && e.getColumn() == 3 && e.getFirstRow() >= 0) {
+				  if (e.getType() == TableModelEvent.UPDATE && e.getColumn() == 4 && e.getFirstRow() >= 0) {
 				        int row = e.getFirstRow();
 				        int stock = Integer.parseInt(model.getValueAt(row, 2).toString());
 
@@ -911,7 +912,7 @@ public class BanHangGUI extends JPanel implements ChangeListener, ActionListener
     		    scrollPaymentService.setPreferredSize(new Dimension(320, 0));
     		    add(scrollPaymentService, BorderLayout.EAST);
 
-    		    ImageUtils IUService = new ImageUtils();
+    		  
 
     		    // ==================== CHỌN LỊCH HẸN ====================
     		    JPanel pnlAppointmentService = new JPanel(new BorderLayout(0, 8));
@@ -999,10 +1000,10 @@ public class BanHangGUI extends JPanel implements ChangeListener, ActionListener
     		    };
     		    rightService.setHorizontalAlignment(SwingConstants.RIGHT);
 
-    		    ImageIcon deleteIconService = IUService.setImg(new ImageIcon("img/icon/icon_delete.png"), 20, 20);
+    		  
     		    DefaultTableCellRenderer trashService = new DefaultTableCellRenderer();
     		    trashService.setHorizontalAlignment(SwingConstants.CENTER);
-    		    trashService.setIcon(deleteIconService);
+    		    trashService.setIcon(icon.taoIconTuFile("img/icon/icon_delete.svg"));
     		    trashService.setText("");
 
     		    TableColumnModel cmService = tblService.getColumnModel();
@@ -1140,9 +1141,8 @@ public class BanHangGUI extends JPanel implements ChangeListener, ActionListener
     		    pnlBottomService.setBorder(new EmptyBorder(10, 10, 10, 10));
     		    pnlBottomService.setLayout(new BoxLayout(pnlBottomService, BoxLayout.Y_AXIS));
 
-    		    ImageIcon receiptService = new ImageIcon("img/icon/icon_receipt.png");
     		    btnConfirmService = new JButton("Xác nhận & tạo hóa đơn");
-    		    btnConfirmService.setIcon(IUService.setImg(receiptService, 30, 30));
+    		    btnConfirmService.setIcon(icon.taoIconTuFile("img/icon/icon_receipt.svg",30));
     		    btnConfirmService.setFont(new Font("Segoe UI", Font.BOLD, 16));
     		    btnConfirmService.setForeground(Color.WHITE);
     		    btnConfirmService.setBackground(ORANGE);
@@ -1150,10 +1150,9 @@ public class BanHangGUI extends JPanel implements ChangeListener, ActionListener
     		    btnConfirmService.putClientProperty("FlatLaf.style", "arc: 16; borderWidth: 0");
     		    btnConfirmService.setPreferredSize(new Dimension(100, 46));
     		    
-    		   
-    		    ImageIcon saveService = new ImageIcon("img/icon/icon_save.png");
+    	
     		    btnSaveServiceInvoice = new JButton("Lưu hóa đơn");
-    		    btnSaveServiceInvoice.setIcon(IUService.setImg(saveService, 30, 30));
+    		    btnSaveServiceInvoice.setIcon(icon.taoIconTuFile("img/icon/icon_save.svg",30));
     		    btnSaveServiceInvoice.setFont(new Font("Segoe UI", Font.BOLD, 16));
     		    btnSaveServiceInvoice.setForeground(Color.WHITE);
     		    btnSaveServiceInvoice.setBackground(Color.BLUE);

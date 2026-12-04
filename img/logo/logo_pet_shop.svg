@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="815" height="847" viewBox="0 0 815 847">
+  <title>Pet Shop Paw Logo</title>
+  <circle cx="414" cy="414" r="380" fill="#E8743B"/>
+  <circle cx="414" cy="414" r="332" fill="none" stroke="#F8C4A9" stroke-width="8"/>
+  <g fill="#FFFFFF">
+    <ellipse cx="242" cy="362" rx="39" ry="59" transform="rotate(-22 242 362)"/>
+    <ellipse cx="342" cy="290" rx="40" ry="64" transform="rotate(-7 342 290)"/>
+    <ellipse cx="486" cy="290" rx="40" ry="64" transform="rotate(7 486 290)"/>
+    <ellipse cx="586" cy="362" rx="39" ry="59" transform="rotate(22 586 362)"/>
+    <ellipse cx="414" cy="514" rx="128" ry="100"/>
+  </g>
+</svg>
