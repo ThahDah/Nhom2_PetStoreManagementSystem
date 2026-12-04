@@ -47,6 +47,7 @@ import entity.VaiTroTK;
 		private TaoLichHenGUI taoLichHen_UI;
 		private LichHenGUI lichHen_UI;
 		private NhanVienGUI nhanVien_UI;
+		private TroGiupGUI troGiup_UI;
 		
 		private TaiKhoanDAO tk_dao;
 		private NhanVien nhanVienDangNhap;
@@ -61,6 +62,7 @@ import entity.VaiTroTK;
 		private final String PANEL_TAO_LICH_HEN = "TaoLichHen";
 		private final String PANEL_LICH_HEN = "LichHen";
 		private final String PANEL_NHAN_VIEN = "NhanVien";
+		private final String PANEL_TRO_GIUP = "TroGiup";
 		private JButton btnBanHang;
 		private JButton btnHoaDon;
 		private JButton btnNhanVien;
@@ -71,6 +73,7 @@ import entity.VaiTroTK;
 		private JButton btnThuCung;
 		private JButton btnTaoLichHen;
 		private JButton btnLichHen;
+		private JButton btnTroGiup;
 		private JButton btnDangXuat;
 		private JButton btnSelected = null;
 		private Object color;
@@ -237,6 +240,17 @@ import entity.VaiTroTK;
 			btnNhanVien.setHorizontalAlignment(SwingConstants.LEFT); 
 			btnNhanVien.setIconTextGap(15); 
 			btnNhanVien.setBorder(BorderFactory.createEmptyBorder(5, 20, 5, 5));
+			
+			//Nút Trợ giúp
+			ImageIcon helpIcon = new ImageIcon("img/icon/icon_help.png");
+			btnTroGiup = new JButton("Trợ giúp");
+			btnTroGiup.setIcon(setImg(helpIcon, 20, 20));
+			btnTroGiup.setBorderPainted(false);
+			btnTroGiup.setFocusPainted(false);
+			btnTroGiup.setContentAreaFilled(false);
+			btnTroGiup.setHorizontalAlignment(SwingConstants.LEFT); 
+			btnTroGiup.setIconTextGap(15); 
+			btnTroGiup.setBorder(BorderFactory.createEmptyBorder(5, 20, 5, 5));
 					
 			ImageIcon iconExit = new ImageIcon("img/icon/icon_exit.png");
 			btnDangXuat = new JButton("Đăng xuất");
@@ -258,6 +272,7 @@ import entity.VaiTroTK;
 			pnlTab.add(btnLichHen);
 			pnlTab.add(btnNhanVien);
 			pnlTab.add(Box.createVerticalStrut(45));
+			pnlTab.add(btnTroGiup); 
 			pnlTab.add(btnDangXuat);
 			
 			
@@ -280,6 +295,7 @@ import entity.VaiTroTK;
 		    thuCung_UI = new ThuCungGUI();
 		    lichHen_UI = new LichHenGUI(nhanVienDangNhap);
 		    nhanVien_UI = new NhanVienGUI();
+		    troGiup_UI = new TroGiupGUI();   
 		
 		    pnlRight.add(banHang_UI, PANEL_BAN_HANG );
 		    pnlRight.add(sanPham_UI, PANEL_SAN_PHAM );
@@ -288,7 +304,7 @@ import entity.VaiTroTK;
 		    pnlRight.add(thongKe_UI, PANEL_THONG_KE );
 		    pnlRight.add(dichVu_UI, PANEL_DICH_VU );
 		    pnlRight.add(thuCung_UI, PANEL_THU_CUNG );
-		 
+		    pnlRight.add(troGiup_UI, PANEL_TRO_GIUP ); 
 		    pnlRight.add(lichHen_UI, PANEL_LICH_HEN );
 		    pnlRight.add(nhanVien_UI, PANEL_NHAN_VIEN );
 		    
@@ -305,6 +321,8 @@ import entity.VaiTroTK;
 			btnLichHen.addActionListener(this);
 			btnNhanVien.addActionListener(this);
 			btnDangXuat.addActionListener(this);
+			btnTroGiup.addActionListener(this);
+
 			
 			
 			// ====== Gợi ý ======
@@ -317,6 +335,7 @@ import entity.VaiTroTK;
 			btnLichHen.setMnemonic(KeyEvent.VK_L);
 			btnThuCung.setMnemonic(KeyEvent.VK_P);
 			btnDichVu.setMnemonic(KeyEvent.VK_D);
+			btnTroGiup.setMnemonic(KeyEvent.VK_G);
 			btnDangXuat.setMnemonic(KeyEvent.VK_X);
 			
 			btnBanHang.setToolTipText("Phím tắt: Alt + B");
@@ -327,6 +346,7 @@ import entity.VaiTroTK;
 			btnLichHen.setToolTipText("Phím tắt: Alt + L");		
 			btnDichVu.setToolTipText("Phím tắt: Alt + D");		
 			btnHoaDon.setToolTipText("Phím tắt: Alt + H");
+			btnTroGiup.setToolTipText("Phím tắt: Alt + G");
 			btnDangXuat.setToolTipText("Phím tắt: Alt + X");		
 			
 			updateButtonColor(btnBanHang);
@@ -377,6 +397,10 @@ import entity.VaiTroTK;
 		
 		private void setNhanVien() {
 		    cardLayout.show(pnlRight, PANEL_NHAN_VIEN);
+		}
+		
+		private void setTroGiup() {
+		    cardLayout.show(pnlRight, PANEL_TRO_GIUP);
 		}
 		
 		private void updateButtonColor(JButton clickedButton) {
@@ -433,6 +457,9 @@ import entity.VaiTroTK;
 			else if(o == btnNhanVien) {
 				setNhanVien();
 			}
+			else if(o == btnTroGiup) {
+			    setTroGiup();
+			}
 			else if(o == btnDangXuat) {
 				dangXuat();
 			}
@@ -463,10 +490,12 @@ import entity.VaiTroTK;
 		        xoaNut(btnNhanVien, nhanVien_UI);
 		    }
 		    
+		    pnlTab.remove(btnTroGiup);
 		    pnlTab.remove(btnDangXuat);
-		    while (pnlTab.getComponentCount() < 11) {
+		    while (pnlTab.getComponentCount() < 10) {
 		        pnlTab.add(new JLabel());
 		    }
+		    pnlTab.add(btnTroGiup);
 		    pnlTab.add(btnDangXuat);
 
 		    pnlTab.revalidate();
