@@ -120,6 +120,7 @@ public class LoginGUI extends JFrame implements ActionListener{
 		txtPassword.setText("123456");
 		btnExit.addActionListener(this);
 		btnLogin.addActionListener(this);
+		txtPassword.addActionListener(this);
 	}
 		
 	@Override
