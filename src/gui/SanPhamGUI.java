@@ -16,8 +16,8 @@ import java.awt.event.MouseListener;
 
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
+import javax.swing.JCheckBox;
 import javax.swing.JComboBox;
-import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
@@ -27,7 +27,6 @@ import javax.swing.SwingConstants;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 
-import com.formdev.flatlaf.FlatLightLaf;
 
 import common.DinhDang;
 import connectDB.ConnectDB;
@@ -36,13 +35,15 @@ import entity.DonViTinh;
 import entity.Loai;
 import entity.SanPham;
 
-import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.regex.Pattern;
 
 import javax.swing.JOptionPane;
+import common.Config;
+import java.awt.Component;
+import javax.swing.table.TableCellRenderer;
 
 public class SanPhamGUI extends JPanel implements ActionListener, MouseListener,KeyListener{
 
@@ -58,6 +59,7 @@ public class SanPhamGUI extends JPanel implements ActionListener, MouseListener,
     private JTable tblSanPham;
     private DefaultTableModel model;
 	private JComboBox<Loai> cboLoaiTC;
+	private JCheckBox chkSapHet;
 	
 	private boolean dangNapForm = false;
 
@@ -161,6 +163,9 @@ public class SanPhamGUI extends JPanel implements ActionListener, MouseListener,
 
         pnlSearch.add(new JLabel("Đến:"));
         pnlSearch.add(txtGiaDen);
+        
+        chkSapHet = new JCheckBox("Chỉ hiện hàng sắp hết");
+        pnlSearch.add(chkSapHet);
 
         String[] columns = {
                 "Mã sản phẩm",
@@ -178,7 +183,23 @@ public class SanPhamGUI extends JPanel implements ActionListener, MouseListener,
             }
         };
 
-        tblSanPham = new JTable(model);
+        tblSanPham = new JTable(model) {
+            @Override
+            public Component prepareRenderer(TableCellRenderer r, int row, int col) {
+                Component c = super.prepareRenderer(r, row, col);
+                if (!isRowSelected(row)) {
+                    int ton = ((Number) getModel().getValueAt(convertRowIndexToModel(row), 3)).intValue();
+                    if (ton == 0) {
+                        c.setBackground(new Color(255, 205, 205));      
+                    } else if (ton <= Config.NGUONG_SAP_HET) {
+                        c.setBackground(new Color(255, 230, 180));      
+                    } else {
+                        c.setBackground(getBackground());              
+                    }
+                }
+                return c;
+            }
+        };
         tblSanPham.setRowHeight(55);
         tblSanPham.setFont(new Font("Arial", Font.PLAIN, 13));
         tblSanPham.getTableHeader().setFont(new Font("Arial", Font.BOLD, 13));
@@ -228,6 +249,7 @@ public class SanPhamGUI extends JPanel implements ActionListener, MouseListener,
         txtGiaTu.addActionListener(this);
         txtGiaDen.addActionListener(this);
         cboLoaiTC.addActionListener(this);
+        chkSapHet.addActionListener(this);
         xoaTrangForm();
         loadTableData();
     }
@@ -262,6 +284,7 @@ public class SanPhamGUI extends JPanel implements ActionListener, MouseListener,
 	            }
 	        }
 	    }
+	    
 	   }
 	@Override
 	public void mouseClicked(MouseEvent e) {
@@ -448,6 +471,7 @@ public class SanPhamGUI extends JPanel implements ActionListener, MouseListener,
             txtGiaTu.setText(""); 
             txtTimTenSP.setText("");    
             txtGiaDen.setText("");
+            chkSapHet.setSelected(false);
         }
         else if (o.equals(btnSua)) {
             int row = tblSanPham.getSelectedRow();
@@ -490,6 +514,19 @@ public class SanPhamGUI extends JPanel implements ActionListener, MouseListener,
                 JOptionPane.showMessageDialog(this, "Cập nhật thất bại!", "Lỗi", JOptionPane.ERROR_MESSAGE);
             }
         }
+        else if (o.equals(chkSapHet)) {
+	        txtTimMaSP.setText(""); 
+	        txtTimTenSP.setText("");
+	        txtGiaTu.setText("");   
+	        txtGiaDen.setText("");
+	        model.setRowCount(0);
+	        if (chkSapHet.isSelected()) {
+	            for (SanPham sp : sp_dao.getSanPhamSapHet(Config.NGUONG_SAP_HET))
+	                themDongVaoBang(sp);
+	        } else {
+	            loadTableData();
+	        }
+	    }
 	}
 	private void xoaTrangForm() {
 		  txtMaSP.setText("");
@@ -580,5 +617,6 @@ public class SanPhamGUI extends JPanel implements ActionListener, MouseListener,
 	    txtGiaDen.setText("");
 	    xoaTrangForm();
 	    loadTableData();
+	    chkSapHet.setSelected(false);
 	}
 }

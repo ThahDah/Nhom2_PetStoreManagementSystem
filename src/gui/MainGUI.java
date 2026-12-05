@@ -25,7 +25,7 @@ import javax.swing.SwingConstants;
 import javax.swing.UIManager;
 import javax.swing.border.Border;
 
-import com.formdev.flatlaf.extras.FlatSVGIcon;
+
 
 import common.IconUtil;
 import connectDB.ConnectDB;
@@ -35,8 +35,18 @@ import dao.TaiKhoanDAO;
 import entity.NhanVien;
 import entity.TaiKhoan;
 import entity.VaiTroTK;
+
+import java.util.ArrayList;
+import javax.swing.SwingUtilities;
+import common.Config;
+import dao.SanPhamDAO;
+import entity.SanPham;
 	
 	public class MainGUI extends JFrame implements ActionListener  {
+		/**
+		 * 
+		 */
+		private static final long serialVersionUID = 1L;
 		private JPanel pnlTab;
 		private JPanel pnlRight;
 		private CardLayout cardLayout;
@@ -47,7 +57,7 @@ import entity.VaiTroTK;
 		private ThongKeTaiChinhGUI thongKe_UI;
 		private DichVuGUI dichVu_UI;
 		private ThuCungGUI thuCung_UI;
-		private TaoLichHenGUI taoLichHen_UI;
+//		private TaoLichHenGUI taoLichHen_UI;
 		private LichHenGUI lichHen_UI;
 		private NhanVienGUI nhanVien_UI;
 		private TroGiupGUI troGiup_UI;
@@ -62,7 +72,7 @@ import entity.VaiTroTK;
 		private final String PANEL_THONG_KE = "ThongKe";
 		private final String PANEL_DICH_VU = "DichVu";
 		private final String PANEL_THU_CUNG = "ThuCung";
-		private final String PANEL_TAO_LICH_HEN = "TaoLichHen";
+//		private final String PANEL_TAO_LICH_HEN = "TaoLichHen";
 		private final String PANEL_LICH_HEN = "LichHen";
 		private final String PANEL_NHAN_VIEN = "NhanVien";
 		private final String PANEL_TRO_GIUP = "TroGiup";
@@ -74,12 +84,12 @@ import entity.VaiTroTK;
 		private JButton btnThongKe;
 		private JButton btnDichVu;
 		private JButton btnThuCung;
-		private JButton btnTaoLichHen;
+//		private JButton btnTaoLichHen;
 		private JButton btnLichHen;
 		private JButton btnTroGiup;
 		private JButton btnDangXuat;
 		private JButton btnSelected = null;
-		private Object color;
+//		private Object color;
 		
 		private IconUtil icon;
 		public MainGUI(NhanVien nhanVienDangNhap) throws SQLException, NghiepVuException {
@@ -506,11 +516,35 @@ import entity.VaiTroTK;
 		    
 		    JButton macDinh = (vaiTro == VaiTroTK.CHAM_SOC) ? btnLichHen : btnBanHang;
 		    macDinh.doClick();
+
+		    if (vaiTro != VaiTroTK.CHAM_SOC) {      
+		        SwingUtilities.invokeLater(this::kiemTraHangSapHet);
+		    }
 		}
 
 		
 		private void xoaNut(JButton btn, JPanel panel) {
 		    pnlTab.remove(btn);
 		    pnlRight.remove(panel);
+		}
+		
+		private void kiemTraHangSapHet() {
+		    ArrayList<SanPham> ds = new SanPhamDAO().getSanPhamSapHet(Config.NGUONG_SAP_HET);
+		    if (ds.isEmpty()) return;
+
+		    StringBuilder sb = new StringBuilder("Có " + ds.size() + " sản phẩm sắp hết hoặc đã hết hàng:\n\n");
+		    int toiDa = Math.min(ds.size(), 8);          // chỉ liệt kê 8 sản phẩm đầu
+		    for (int i = 0; i < toiDa; i++) {
+		        SanPham sp = ds.get(i);
+		        sb.append("• ").append(sp.getTenSP()).append(": ")
+		          .append(sp.getSoLuongTon() == 0 ? "HẾT HÀNG" : "còn " + sp.getSoLuongTon())
+		          .append("\n");
+		    }
+		    if (ds.size() > toiDa) sb.append("... và ").append(ds.size() - toiDa).append(" sản phẩm khác\n");
+		    sb.append("\nBạn có muốn mở màn hình Sản phẩm để xem không?");
+
+		    int chon = JOptionPane.showConfirmDialog(this, sb.toString(),
+		            "Cảnh báo tồn kho", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
+		    if (chon == JOptionPane.YES_OPTION) btnSanPham.doClick();
 		}
 	}

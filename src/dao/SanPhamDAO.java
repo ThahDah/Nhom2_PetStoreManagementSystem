@@ -177,4 +177,47 @@ public class SanPhamDAO {
             return false;
         }
     }
+    
+ // Lấy sản phẩm sắp hết hoặc đã hết hàng
+    public ArrayList<SanPham> getSanPhamSapHet(int nguong) {
+        ArrayList<SanPham> ds = new ArrayList<>();
+        ConnectDB.getInstance();
+        Connection con = ConnectDB.getConnection();
+
+        String sql = "SELECT maSP, tenSP, giaNhap, giaBan, soLuongTon, donViTinh "
+                   + "FROM SanPham WHERE soLuongTon <= ? ORDER BY soLuongTon ASC";
+
+        try (PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setInt(1, nguong);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    String dvtStr = rs.getString("donViTinh");
+                    DonViTinh dvt = (dvtStr != null) ? DonViTinh.valueOf(dvtStr) : null;
+                    ds.add(new SanPham(
+                        rs.getString("maSP"), rs.getString("tenSP"),
+                        rs.getDouble("giaNhap"), rs.getDouble("giaBan"),
+                        rs.getInt("soLuongTon"), dvt));
+                }
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return ds;
+    }
+
+    // Đếm số sản phẩm sắp hết (dùng cho badge ở màn hình chính)
+    public int demSapHet(int nguong) {
+        ConnectDB.getInstance();
+        Connection con = ConnectDB.getConnection();
+        String sql = "SELECT COUNT(*) FROM SanPham WHERE soLuongTon <= ?";
+        try (PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setInt(1, nguong);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) return rs.getInt(1);
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return 0;
+    }
 }

@@ -24,8 +24,6 @@ import java.util.Set;
 import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
-import javax.swing.Icon;
-import javax.swing.ImageIcon;
 import javax.swing.JButton;
 import javax.swing.JCheckBox;
 import javax.swing.JLabel;
@@ -55,7 +53,6 @@ import com.formdev.flatlaf.icons.FlatSearchIcon;
 
 import common.DinhDang;
 import common.IconUtil;
-import common.ImageUtils;
 import dao.HoaDonDAO;
 import dao.KhachHangDAO;
 import dao.SanPhamDAO;
@@ -70,6 +67,7 @@ import dao.LichHenDAO;
 import entity.ChiTietLichHen;
 import entity.DichVu;
 import entity.ThuCung;
+import common.Config;
 
 public class BanHangGUI extends JPanel implements ChangeListener, ActionListener {
 		/**
@@ -815,7 +813,12 @@ public class BanHangGUI extends JPanel implements ChangeListener, ActionListener
 			  // ===== THANH TOÁN HÓA ĐƠN =====
 			  private void createProductInvoice() {
 				    if (!checkAvailable()) return;
-
+				    
+				    List<String> dsMa = new ArrayList<>();
+				    for (int i = 0; i < model.getRowCount(); i++) {
+				        dsMa.add(model.getValueAt(i, 0).toString());
+				    }
+				    
 				    long giamGia = getDiscount(getSubtotal());
 				    HoaDon hd = writeProductInvoiceToDB(TrangThai.CHUA_THANH_TOAN, giamGia);
 				    if (hd == null) return;
@@ -828,6 +831,7 @@ public class BanHangGUI extends JPanel implements ChangeListener, ActionListener
 				                "Hóa đơn " + hd.getMaHD() + " đã được lưu (chưa thanh toán).");
 				    }
 				    resetInvoice();
+				    canhBaoTonKho(dsMa);
 			}
 
 			  // ===== LƯU HÓA ĐƠN (chưa thanh toán, không cần tiền nhận) =====
@@ -855,7 +859,27 @@ public class BanHangGUI extends JPanel implements ChangeListener, ActionListener
 				    sauThanhToanSanPham();
 				    txtFindProduct.requestFocusInWindow();
 				}
-
+			  private void canhBaoTonKho(List<String> dsMa) {
+			      StringBuilder sb = new StringBuilder();
+			      for (String ma : dsMa) {
+			          try {
+			              SanPham sp = sp_dao.timTheoMa(ma);
+			              if (sp == null) continue;
+			              if (sp.getSoLuongTon() == 0) {
+			                  sb.append("• ").append(sp.getTenSP()).append(": đã HẾT hàng\n");
+			              } else if (sp.getSoLuongTon() <= Config.NGUONG_SAP_HET) {
+			                  sb.append("• ").append(sp.getTenSP()).append(": chỉ còn ")
+			                    .append(sp.getSoLuongTon()).append("\n");
+			              }
+			          } catch (SQLException ex) {
+			              ex.printStackTrace();
+			          }
+			      }
+			      if (sb.length() > 0) {
+			          JOptionPane.showMessageDialog(null, "Các sản phẩm sắp hết hàng:\n\n" + sb,
+			                  "Cảnh báo tồn kho", JOptionPane.WARNING_MESSAGE);
+			      }
+			  }
       }
       
       // ========== TAB HÓA ĐƠN DỊCH VỤ ==========
@@ -1503,5 +1527,7 @@ public class BanHangGUI extends JPanel implements ChangeListener, ActionListener
 	          col.add(value);
 	          return col;
 	      }
-
+		 
+		 
+		  
 }
