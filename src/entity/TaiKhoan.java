@@ -26,7 +26,7 @@ public class TaiKhoan {
 		this.tenTK = tenTK;
 		this.matKhau = matKhau;
 		this.vaiTroTK = vaiTroTK;
-		trangThaiTK = trangThaiTK;
+		this.trangThaiTK = this.trangThaiTK;
 		this.nhanVien = nhanVien;
 	}
 
@@ -59,7 +59,7 @@ public class TaiKhoan {
 	}
 
 	public void setTrangThaiTK(TrangThai trangThaiTK) {
-		trangThaiTK = trangThaiTK;
+		this.trangThaiTK = trangThaiTK;
 	}
 
 	public NhanVien getNhanVien() {

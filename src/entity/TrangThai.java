@@ -14,7 +14,10 @@ public enum TrangThai {
 	// Thú cưng / dịch vụ
 	BINH_THUONG("Bình thường"),
 	DANG_CHAM_SOC("Đang chăm sóc"),
-	HOAN_THANH("Hoàn thành");
+	HOAN_THANH("Hoàn thành"),
+	// Tài khoản
+	HOAT_DONG("Hoạt động"),
+	BI_KHOA("Bị khóa");
 
 	private final String moTa;
 

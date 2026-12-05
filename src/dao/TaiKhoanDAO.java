@@ -13,7 +13,8 @@ import entity.TrangThai;
 import entity.VaiTroTK;
 
 public class TaiKhoanDAO {
-
+	private static final String SQL_OPEN_KEY = "OPEN SYMMETRIC KEY PetShopAESKey DECRYPTION BY PASSWORD = 'SecretKey123!'";
+    private static final String SQL_CLOSE_KEY = "CLOSE SYMMETRIC KEY PetShopAESKey";
 	/** dang nhap bang tenTaiKhoan + matKhau, thanh cong thi tra ve nhan vien tuong ung */
 	public NhanVien dangNhap(String tenTaiKhoan, String matKhau) throws NghiepVuException, SQLException {
 		String sqlOpenKey = "OPEN SYMMETRIC KEY PetShopAESKey DECRYPTION BY PASSWORD = 'SecretKey123!'";
@@ -52,20 +53,35 @@ public class TaiKhoanDAO {
 			}
 		}
 	}
+	
 	public TaiKhoan timTaiKhoanTheoMaNV(String maNV) throws SQLException, NghiepVuException {
-		String sql = "Select vaiTroTK From TaiKhoan Where maNV = ?";
-		Connection con = ConnectDB.getConnection();
-		try (PreparedStatement stm = con.prepareStatement(sql)) {
-			stm.setString(1, maNV);
-			try (ResultSet rs = stm.executeQuery()) {
-	            if (!rs.next()) {
-	                throw new NghiepVuException("Không tìm thấy tài khoản của nhân viên " + maNV);
+	    String sql = "SELECT tenTaiKhoan, CONVERT(VARCHAR(255), DECRYPTBYKEY(matKhau)) AS matKhau, "
+	            + "vaiTroTK, trangThaiTK "
+	            + "FROM TaiKhoan WHERE maNV = ?";
+	    Connection con = ConnectDB.getConnection();
+	    try (Statement stmKey = con.createStatement()) {
+	        stmKey.execute(SQL_OPEN_KEY);
+	        try (PreparedStatement stm = con.prepareStatement(sql)) {
+	            stm.setString(1, maNV);
+	            try (ResultSet rs = stm.executeQuery()) {
+	                if (!rs.next()) {
+	                    throw new NghiepVuException("Không tìm thấy tài khoản của nhân viên " + maNV);
+	                }
+	                String tenTK = rs.getString("tenTaiKhoan").trim();
+	                String matKhau = rs.getString("matKhau");
+	                String vaiTro = rs.getString("vaiTroTK").trim();
+	                String trangThaiTK = rs.getString("trangThaiTK").trim();
+
+	                TaiKhoan tk = new TaiKhoan();
+	                tk.setTenTK(tenTK);
+	                tk.setMatKhau(matKhau != null ? matKhau.trim() : "");
+	                tk.setVaiTroTK(VaiTroTK.valueOf(vaiTro));
+	                tk.setTrangThaiTK(TrangThai.valueOf(trangThaiTK));
+	                return tk;
 	            }
-	            String vaiTro = rs.getString("vaiTroTK").trim();  
-	            return new TaiKhoan(VaiTroTK.valueOf(vaiTro));
-	           
+	        } finally {
+	            stmKey.execute(SQL_CLOSE_KEY);
 	        }
-		}
-	 
+	    }
 	}
 }

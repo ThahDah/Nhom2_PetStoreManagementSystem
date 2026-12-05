@@ -289,7 +289,7 @@ public class ThanhToanGUI extends JDialog implements ActionListener {
         pnlLuaChonNoiDung.add(pnlNoiDungPhuongThuc, BorderLayout.CENTER);
         pnlThanhToan.add(lblPhuongThuc, BorderLayout.NORTH);
         pnlThanhToan.add(pnlLuaChonNoiDung, BorderLayout.CENTER);
-        pnlThanhToan.setPreferredSize(new Dimension(700, 350));
+        pnlThanhToan.setPreferredSize(new Dimension(700, 280));
         JPanel pnlTrungTam = new JPanel(new BorderLayout(0, 10));
         pnlTrungTam.setBackground(Color.WHITE);
         pnlTrungTam.add(pnlThongTin, BorderLayout.CENTER);
@@ -395,9 +395,11 @@ public class ThanhToanGUI extends JDialog implements ActionListener {
     // Ham doi phuong thuc thanh toan
     private void doiPhuongThuc() {
         if (radTienMat.isSelected()) {
+        	pnlThanhToan.setPreferredSize(new Dimension(700, 280));
             cardLayout.show(pnlNoiDungPhuongThuc, "TIEN_MAT");
             btnXacNhan.setEnabled(true);
         } else {
+        	pnlThanhToan.setPreferredSize(new Dimension(700, 350));
             cardLayout.show(pnlNoiDungPhuongThuc, "CHUYEN_KHOAN");
             btnXacNhan.setEnabled(lblQR.getIcon() != null);
             taoMaQR();
