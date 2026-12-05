@@ -24,6 +24,9 @@ import javax.swing.JPanel;
 import javax.swing.SwingConstants;
 import javax.swing.UIManager;
 import javax.swing.border.Border;
+import java.awt.Cursor;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 
 
 
@@ -149,7 +152,18 @@ import entity.SanPham;
 
 			
 			pnlTop.add(boxTop);
-			pnlTop.add(new PanelNhanVienInfo(nhanVienDangNhap,vaiTro), BorderLayout.EAST);
+			PanelNhanVienInfo pnlInfo = new PanelNhanVienInfo(nhanVienDangNhap, vaiTro);
+			pnlInfo.setCursor(new Cursor(Cursor.HAND_CURSOR));
+			pnlInfo.setToolTipText("Xem thông tin tài khoản");
+			pnlInfo.addMouseListener(new MouseAdapter() {
+			    @Override
+			    public void mousePressed(MouseEvent e) {
+			        ThongTinTaiKhoanGUI dialog = new ThongTinTaiKhoanGUI(MainGUI.this, true, nhanVienDangNhap.getMaNV());
+			        dialog.setVisible(true);
+			    }
+			});
+
+			pnlTop.add(pnlInfo, BorderLayout.EAST);
 			this.add(pnlTop, BorderLayout.NORTH);
 			
 			//========THANH MENU========
