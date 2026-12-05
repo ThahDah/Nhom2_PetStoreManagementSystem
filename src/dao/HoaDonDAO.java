@@ -144,7 +144,7 @@ public class HoaDonDAO {
 				throw new SQLException("Đơn giá không hợp lệ!");
 		}
 
-		if (hd.getGiamGia() < 0 || hd.getGiamGia() > hd.getTongTienHang()) {
+		if (hd.getGiamGia() < 0 || hd.getGiamGia() > hd.tinhTongTienHang()) {
 			throw new SQLException("Giảm giá không hợp lệ!");
 		}
 

@@ -33,18 +33,18 @@ public class HoaDon {
 	}
 
 
-	  public double getTongTienHang() {
+	  public double tinhTongTienHang() {
 	        return dsChiTiet.stream().mapToDouble(ChiTietHoaDon::getThanhTien).sum();
 	 }
 	  
 	  public double tinhTongTien() {
-		    return Math.max(0, getTongTienHang() - giamGia);
+		    return Math.max(0, tinhTongTienHang() - giamGia);
 	}
 
 	    public double getTongTien() {
 	    	return dsChiTiet.isEmpty() ? tongTien : tinhTongTien();
 	 }
-	    
+	    //Set lúc lấy dữ liệu từ DB => phục vụ tìm hóa đơn
 	    public void setTongTien(double tongTien) {
 	        this.tongTien = tongTien;
 	 }
@@ -57,9 +57,9 @@ public class HoaDon {
 	        this.dsChiTiet = (ds == null) ? new ArrayList<>() : ds;
 	 }
 	    
-	    public void themChiTiet(ChiTietHoaDon ct) { 
-	    	dsChiTiet.add(ct); 
-	 }
+//	    public void themChiTiet(ChiTietHoaDon ct) { 
+//	    	dsChiTiet.add(ct); 
+//	 }
 	
 	public String getMaHD() {
 		return maHD;
