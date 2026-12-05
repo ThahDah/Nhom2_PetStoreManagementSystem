@@ -72,7 +72,7 @@ public class ThanhToanGUI extends JDialog implements ActionListener {
         this.maHD = maHD;
         this.dongOwner = dongOwner;
         this.laHoaDonBanHang = maHD.startsWith("HDBH");
-        setSize(950, 530);
+        setSize(950, 650);
         setLocationRelativeTo(owner);
         setDefaultCloseOperation(DISPOSE_ON_CLOSE);
         setResizable(false);
@@ -270,10 +270,13 @@ public class ThanhToanGUI extends JDialog implements ActionListener {
         btnXoa.addActionListener(e -> txtTienKhachDua.setText(""));
         pnlMenhGia.add(btnXoa);
 
-        JPanel pnlTienMat = new JPanel(new BorderLayout(0, 10));
+        JPanel pnlTienMat = new JPanel(new BorderLayout());
         pnlTienMat.setBackground(Color.WHITE);
-        pnlTienMat.add(pnlHaiO, BorderLayout.NORTH);     
-        pnlTienMat.add(pnlMenhGia, BorderLayout.SOUTH);
+        JPanel pnlNhapTien = new JPanel(new BorderLayout(0, 20));
+        pnlNhapTien.setBackground(Color.WHITE);
+        pnlNhapTien.add(pnlHaiO, BorderLayout.NORTH);
+        pnlNhapTien.add(pnlMenhGia, BorderLayout.SOUTH); 
+        pnlTienMat.add(pnlNhapTien, BorderLayout.NORTH);
         JPanel pnlChuyenKhoan = new JPanel(new BorderLayout());
         pnlChuyenKhoan.setBackground(Color.WHITE);
         lblQR = new JLabel("", SwingConstants.CENTER);
@@ -286,7 +289,7 @@ public class ThanhToanGUI extends JDialog implements ActionListener {
         pnlLuaChonNoiDung.add(pnlNoiDungPhuongThuc, BorderLayout.CENTER);
         pnlThanhToan.add(lblPhuongThuc, BorderLayout.NORTH);
         pnlThanhToan.add(pnlLuaChonNoiDung, BorderLayout.CENTER);
-        pnlThanhToan.setPreferredSize(new Dimension(700, 200));
+        pnlThanhToan.setPreferredSize(new Dimension(700, 350));
         JPanel pnlTrungTam = new JPanel(new BorderLayout(0, 10));
         pnlTrungTam.setBackground(Color.WHITE);
         pnlTrungTam.add(pnlThongTin, BorderLayout.CENTER);
@@ -393,13 +396,9 @@ public class ThanhToanGUI extends JDialog implements ActionListener {
     private void doiPhuongThuc() {
         if (radTienMat.isSelected()) {
             cardLayout.show(pnlNoiDungPhuongThuc, "TIEN_MAT");
-            pnlThanhToan.setPreferredSize(new Dimension(700, 125));
-            setSize(950, 450);
             btnXacNhan.setEnabled(true);
         } else {
             cardLayout.show(pnlNoiDungPhuongThuc, "CHUYEN_KHOAN");
-            pnlThanhToan.setPreferredSize(new Dimension(700, 480));
-            setSize(950, 805);
             btnXacNhan.setEnabled(lblQR.getIcon() != null);
             taoMaQR();
         }
@@ -445,7 +444,7 @@ public class ThanhToanGUI extends JDialog implements ActionListener {
                     }
                     // Chuyen SVG thanh PNG
                     PNGTranscoder batik = new PNGTranscoder();
-                    batik.addTranscodingHint(PNGTranscoder.KEY_WIDTH, 360f);
+                    batik.addTranscodingHint(PNGTranscoder.KEY_WIDTH, 240f);
                     ByteArrayOutputStream out = new ByteArrayOutputStream();
                     batik.transcode(
                         new TranscoderInput(new StringReader(svg)),
