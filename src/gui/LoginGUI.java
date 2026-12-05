@@ -2,12 +2,18 @@ package gui;
 
 import java.awt.BorderLayout;
 import java.awt.Color;
-import java.awt.Dimension;
+import java.awt.Component;
+
 import java.awt.Font;
+import java.awt.Graphics;
+import java.awt.GridLayout;
+
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 
 import javax.swing.Box;
+import javax.swing.BoxLayout;
+
 import javax.swing.JButton;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
@@ -18,10 +24,13 @@ import javax.swing.JTextField;
 import javax.swing.UIManager;
 import javax.swing.border.EmptyBorder;
 
+
+
+import common.IconUtil;
 import connectDB.ConnectDB;
 import custom_gui.BackgroundPanel;
 import dao.NghiepVuException;
-import dao.NhanVienDAO;
+
 import dao.TaiKhoanDAO;
 import entity.NhanVien;
 
@@ -34,7 +43,11 @@ public class LoginGUI extends JFrame implements ActionListener{
 	
 
 
-	private JLabel lblForgetPassword;
+/**
+	 * 
+	 */
+	private static final long serialVersionUID = 1L;
+	//	private JLabel lblForgetPassword;
 	private JButton btnLogin;
 	private JButton btnExit;
 	
@@ -55,55 +68,101 @@ public class LoginGUI extends JFrame implements ActionListener{
 		add(pnlMain);
 		
 		JPanel pnlTitle = new JPanel();
-		JLabel lblTitle = new JLabel("LAND");
-		lblTitle.setFont(new Font("Arial", Font.BOLD,20));
-		pnlTitle.add(lblTitle);
 		pnlTitle.setOpaque(false);
+		pnlTitle.setLayout(new BoxLayout(pnlTitle, BoxLayout.Y_AXIS));
+		pnlTitle.setBorder(new EmptyBorder(10, 0, 0, 0));
+
+		// Logo
+		IconUtil icon = new IconUtil();
+		JLabel lblLogo = new JLabel(icon.taoIconTuFile("img/logo/logo_pet_shop.svg", 50));
+		lblLogo.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+		// Tên cửa hàng
+		JLabel lblTitle = new JLabel("LAND");
+		lblTitle.setFont(new Font("Arial", Font.BOLD, 20));
+		lblTitle.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+		pnlTitle.add(lblLogo);
+		pnlTitle.add(Box.createVerticalStrut(3));
+		pnlTitle.add(lblTitle);
+
 		pnlMain.add(pnlTitle, BorderLayout.NORTH);
 		
 		
-		JPanel pnlCenter = new JPanel();
-		pnlCenter.setBackground(new Color(0, 0, 0, 100)); 
+		JPanel pnlCenter = new JPanel() {
+		    @Override
+		    protected void paintComponent(Graphics g) {
+		        g.setColor(getBackground());
+		        g.fillRect(0, 0, getWidth(), getHeight());
+		        super.paintComponent(g);
+		    }
+		};
+		pnlCenter.setOpaque(false);
+		pnlCenter.setBackground(new Color(0, 0, 0, 100));
 		pnlCenter.setLayout(new BorderLayout());
-		pnlCenter.setBorder(new EmptyBorder(50, 50, 70, 50)); 
+		pnlCenter.setBorder(new EmptyBorder(50, 50, 70, 50));
 		
 		//Form đăng nhập
-		Box boxForm = Box.createVerticalBox();
-		Dimension sizeTxTField = new Dimension(200,20);
+//		Box boxForm = Box.createVerticalBox();
+//		Dimension sizeTxTField = new Dimension(200,20);
+//		
+//		Box boxUserName = Box.createHorizontalBox();
+//		JLabel lblUserName = new JLabel("Tên tài khoản:");
+//		lblUserName.setForeground(Color.white);
+//		txtUserName = new JTextField();
+//		txtUserName.setBorder(null);
+//		txtUserName.setMaximumSize(sizeTxTField);
+//		boxUserName.add(lblUserName);
+//		boxUserName.add(Box.createHorizontalStrut(10));
+//		boxUserName.add(txtUserName);
+//		
+//		Box boxPassword = Box.createHorizontalBox();		
+//		JLabel lblPassword = new JLabel("Mật khẩu:");
+//		lblPassword.setForeground(Color.white);
+//		txtPassword = new JPasswordField();
+//		txtPassword.setBorder(null);
+//		txtPassword.setMaximumSize(sizeTxTField);	
+//		boxPassword.add(lblPassword);
+//		boxPassword.add(Box.createHorizontalStrut(10));
+//		boxPassword.add(txtPassword);
+//		
+////		Box boxForgetPassword = Box.createHorizontalBox();
+////		lblForgetPassword = new JLabel("Quên mật khẩu?");
+////		lblForgetPassword.setForeground(Color.white);
+////		boxForgetPassword.setBorder(new EmptyBorder(0,180,0,0));
+////		boxForgetPassword.add(lblForgetPassword);
+//		
+//		
+//		
+//		
+//		boxForm.add(boxUserName);
+//		boxForm.add(boxPassword);
+//		boxForm.add(boxForgetPassword);
+		JPanel pnlForm = new JPanel(new GridLayout(2, 2, 10, 15));
+		pnlForm.setOpaque(false);
 		
-		Box boxUserName = Box.createHorizontalBox();
 		JLabel lblUserName = new JLabel("Tên tài khoản:");
+		lblUserName.setIcon(icon.taoIconTuFile("img/icon/icon_user.svg"));
 		lblUserName.setForeground(Color.white);
 		txtUserName = new JTextField();
-		txtUserName.setBorder(null);
-		txtUserName.setMaximumSize(sizeTxTField);
-		boxUserName.add(lblUserName);
-		boxUserName.add(Box.createHorizontalStrut(10));
-		boxUserName.add(txtUserName);
-		
-		Box boxPassword = Box.createHorizontalBox();		
+
 		JLabel lblPassword = new JLabel("Mật khẩu:");
+		lblPassword.setIcon(icon.taoIconTuFile("img/icon/icon_password.svg"));
 		lblPassword.setForeground(Color.white);
 		txtPassword = new JPasswordField();
-		txtPassword.setBorder(null);
-		txtPassword.setMaximumSize(sizeTxTField);
-		boxPassword.add(lblPassword);
-		boxPassword.add(Box.createHorizontalStrut(10));
-		boxPassword.add(txtPassword);
+
+		txtUserName.putClientProperty("JTextField.placeholderText", "Nhập tên tài khoản");
+		txtUserName.putClientProperty("FlatLaf.style", "arc: 16; margin: 0,10,0,10");
+
+		txtPassword.putClientProperty("JTextField.placeholderText", "Nhập mật khẩu");
+		txtPassword.putClientProperty("FlatLaf.style", "arc: 16; margin: 0,10,0,10; showRevealButton: true");
+
+		pnlForm.add(lblUserName);
+		pnlForm.add(txtUserName);
+		pnlForm.add(lblPassword);
+		pnlForm.add(txtPassword);
 		
-//		Box boxForgetPassword = Box.createHorizontalBox();
-//		lblForgetPassword = new JLabel("Quên mật khẩu?");
-//		lblForgetPassword.setForeground(Color.white);
-//		boxForgetPassword.setBorder(new EmptyBorder(0,180,0,0));
-//		boxForgetPassword.add(lblForgetPassword);
-		
-		
-		boxForm.add(boxUserName);
-		boxForm.add(boxPassword);
-//		boxForm.add(boxForgetPassword);
-		
-		
-		pnlCenter.add(boxForm);
+		pnlCenter.add(pnlForm);
 		pnlMain.add(pnlCenter, BorderLayout.CENTER);
 		
 		
