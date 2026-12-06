@@ -135,5 +135,65 @@ public class KhachHangDAO {
 		return null;
 	}
 	
-	
+	public ArrayList<Object[]> getLichSuHoaDonTheoKH(String maKH) {
+	    ArrayList<Object[]> list = new ArrayList<>();
+	    String sql = "SELECT hd.maHD, hd.ngayLap, nv.tenNV, hd.phuongThucTT, "
+	               + "hd.giamGia, hd.tongTien, hd.trangThaiHD "
+	               + "FROM HoaDon hd "
+	               + "LEFT JOIN NhanVien nv ON hd.maNV = nv.maNV "
+	               + "WHERE hd.maKH = ? "
+	               + "ORDER BY hd.ngayLap DESC";
+	    try {
+	        Connection con = ConnectDB.getConnection();
+	        PreparedStatement stmt = con.prepareStatement(sql);
+	        stmt.setString(1, maKH);
+	        ResultSet rs = stmt.executeQuery();
+	        while (rs.next()) {
+	            list.add(new Object[] {
+	                rs.getString("maHD"),
+	                rs.getTimestamp("ngayLap"),
+	                rs.getString("tenNV") != null ? rs.getString("tenNV") : "",
+	                rs.getString("phuongThucTT"),
+	                rs.getDouble("giamGia"),
+	                rs.getDouble("tongTien"),
+	                rs.getString("trangThaiHD")
+	            });
+	        }
+	    } catch (Exception e) {
+	        e.printStackTrace();
+	    }
+	    return list;
+	}
+
+	// chi tiet san pham, dich vu trong mot hoa don
+	public ArrayList<Object[]> getChiTietHoaDon(String maHD) {
+	    ArrayList<Object[]> list = new ArrayList<>();
+	    String sql = "SELECT COALESCE(sp.tenSP, dv.tenDV) AS tenHangMuc, "
+	               + "CASE WHEN ct.maSP IS NOT NULL THEN N'Sản phẩm' ELSE N'Dịch vụ' END AS loai, "
+	               + "tc.tenThuCung, ct.soLuong, ct.donGia, ct.thanhTien "
+	               + "FROM ChiTietHoaDon ct "
+	               + "LEFT JOIN SanPham sp ON ct.maSP = sp.maSP "
+	               + "LEFT JOIN DichVu dv ON ct.maDV = dv.maDV "
+	               + "LEFT JOIN ThuCung tc ON ct.maThuCung = tc.maThuCung "
+	               + "WHERE ct.maHD = ?";
+	    try {
+	        Connection con = ConnectDB.getConnection();
+	        PreparedStatement stmt = con.prepareStatement(sql);
+	        stmt.setString(1, maHD);
+	        ResultSet rs = stmt.executeQuery();
+	        while (rs.next()) {
+	            list.add(new Object[] {
+	                rs.getString("tenHangMuc"),
+	                rs.getString("loai"),
+	                rs.getString("tenThuCung") != null ? rs.getString("tenThuCung") : "-",
+	                rs.getInt("soLuong"),
+	                rs.getDouble("donGia"),
+	                rs.getDouble("thanhTien")
+	            });
+	        }
+	    } catch (Exception e) {
+	        e.printStackTrace();
+	    }
+	    return list;
+	}
 }
