@@ -488,7 +488,14 @@ public class HoaDonGUI extends JPanel implements ActionListener, MouseListener {
             taiDuLieu();
         }
     }
-
+    
+    public void lamMoiDuLieu() {
+        if (cboThoiGian.getSelectedIndex() == 4 && txtTimKiem.getText().trim().isEmpty()) {
+            return;
+        }
+        taiDuLieu();
+    }
+    
     @Override
     public void mousePressed(MouseEvent e) {
     }

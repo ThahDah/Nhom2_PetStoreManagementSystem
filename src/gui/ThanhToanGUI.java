@@ -169,7 +169,7 @@ public class ThanhToanGUI extends JDialog implements ActionListener {
         JPanel pnlTong = new JPanel(new BorderLayout(10, 0));
         pnlTong.setBackground(new Color(225, 225, 225));
         pnlTong.setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
-        JLabel lblNhanTong = new JLabel("Tổng thanh toán");
+        JLabel lblNhanTong = new JLabel("Tổng");
         lblNhanTong.setFont(new Font("Arial", Font.BOLD, 15));
         lblTongTien.setFont(new Font("Arial", Font.BOLD, 15));
         lblTongTien.setHorizontalAlignment(SwingConstants.RIGHT);

@@ -495,6 +495,11 @@ public class KhachHangGUI extends JPanel implements ActionListener, MouseListene
 			txtMKH.setEditable(false); // khong duoc sua ma khi xem
 		}
 	}
+	
+	public void lamMoiDuLieu() {
+	    DocDuLieuVaoTable();
+	    btnLamMoi.doClick();
+	}
 
 	@Override
 	public void mousePressed(MouseEvent e) {}

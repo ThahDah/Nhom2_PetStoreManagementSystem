@@ -398,10 +398,12 @@ import entity.SanPham;
 		}
 		
 		private void setHoaDon() {
+		    hoaDon_UI.lamMoiDuLieu();
 		    cardLayout.show(pnlRight, PANEL_HOA_DON);
 		}
 		
 		private void setKhachHang() {
+		    khachHang_UI.lamMoiDuLieu();
 		    cardLayout.show(pnlRight, PANEL_KHACH_HANG);
 		}
 		
