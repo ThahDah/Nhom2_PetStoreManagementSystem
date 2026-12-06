@@ -31,25 +31,42 @@ public class TaiKhoanDAO {
 			try (PreparedStatement stm = con.prepareStatement(sql)) {
 				stm.setString(1, tenTaiKhoan);
 				try (ResultSet rs = stm.executeQuery()) {
-					// sai ten hoac sai mat khau deu bao chung mot thong bao
+					
+					//Check tài khoản có tồn tại không? 
 					if (!rs.next()) {
 						throw new NghiepVuException("Sai tên tài khoản hoặc mật khẩu");
 					}
+					
+					//Check matKhau
 					String matKhauDB = rs.getString("matKhau");
-					if (!"HOAT_DONG".equals(rs.getString("trangThaiTK").trim())) {
-						throw new NghiepVuException("Tài khoản đã bị khóa");
+					if(matKhauDB == null || !matKhauDB.equals(matKhau)) {
+						throw new NghiepVuException("Sai tên tài khoản hoặc mật khẩu");
 					}
-					String trangThaiNV = rs.getString("trangThaiNV").trim();
-					if ("DA_NGHI".equals(trangThaiNV)) {
+					
+					//Check trạng thái của tài khoản
+					String trangThai = rs.getString("trangThaiTK");
+					if(trangThai == null) {
+						throw new NghiepVuException("Trạng thái tài khoản không hợp lệ");
+					}
+					if (!"HOAT_DONG".equals(trangThai.trim())) {
+					    throw new NghiepVuException("Tài khoản đã bị khóa");
+					}
+					
+					//Check nhân viên còn làm không
+					String trangThaiNV = rs.getString("trangThaiNV");
+					if(trangThaiNV == null) {
+						throw new NghiepVuException("Trạng thái nhân viên không hợp lệ");
+					}
+					if ("DA_NGHI".equals(trangThaiNV.trim())) {
 						throw new NghiepVuException("Nhân viên này đã nghỉ việc");
 					}
 					return new NhanVien(rs.getString("maNV").trim(), rs.getString("tenNV"),
 							rs.getString("soDienThoai"), rs.getString("email"),
 							TrangThai.valueOf(trangThaiNV), rs.getString("hinhAnh"));
 				}
-				finally {
-					stmKey.execute(sqlCloseKey);
-				}
+			}
+			finally {
+				stmKey.execute(sqlCloseKey);
 			}
 		}
 	}
