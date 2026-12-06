@@ -18,7 +18,13 @@ import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
 import java.sql.Struct;
 import java.util.ArrayList;
+import java.awt.Graphics2D;
+import java.awt.RenderingHints;
+import java.awt.image.BufferedImage;
+import java.util.HashMap;
+import java.util.Map;
 
+import javax.imageio.ImageIO;
 import javax.swing.AbstractButton;
 import javax.swing.BorderFactory;
 import javax.swing.Box;
@@ -53,7 +59,7 @@ public class NhanVienGUI extends JPanel implements ActionListener, MouseListener
 	 * 
 	 */
 	private static final long serialVersionUID = 1L;
-
+	private Map<String, ImageIcon> iconCache = new HashMap<>();
 	private JButton btnPickAvatar;
 	
 	private JTextField txtMNV;
@@ -244,21 +250,18 @@ public class NhanVienGUI extends JPanel implements ActionListener, MouseListener
 		    public Component getTableCellRendererComponent(JTable table, Object value, boolean isSelected,
 		            boolean hasFocus, int row, int column) {
 		        
-		        // Kế thừa JLabel từ lớp cha
 		        JLabel label = (JLabel) super.getTableCellRendererComponent(table, value, isSelected, hasFocus, row, column);
 
-		        label.setText(""); // Xóa đường dẫn text để hiện hình
+		        label.setText("");
 		        label.setHorizontalAlignment(JLabel.CENTER);
 
 		        if (value != null && !value.toString().trim().isEmpty()) {
-		            String path = value.toString();
-		            File fileAnh = new File(path);
+		            File fileAnh = layFileAnh(value.toString());
 
-		            if (fileAnh.exists()) {
-		                ImageIcon icon = new ImageIcon(path);
-		                // Scale ảnh cho vừa ô (40x55)
-		                Image img = icon.getImage().getScaledInstance(40, 55, Image.SCALE_SMOOTH);
-		                label.setIcon(new ImageIcon(img));
+		            if (fileAnh != null) {
+		                String key = fileAnh.getAbsolutePath();
+		                ImageIcon icon = iconCache.computeIfAbsent(key, k -> taoIconSacNet(fileAnh, 50, 50));
+		                label.setIcon(icon);
 		            } else {
 		                label.setIcon(null);
 		                label.setText("Lỗi ảnh");
@@ -426,21 +429,30 @@ public class NhanVienGUI extends JPanel implements ActionListener, MouseListener
 		}
 		
 		else if (o.equals(btnPickAvatar)) {
-		    javax.swing.JFileChooser fileChooser = new javax.swing.JFileChooser();
-		    
-		    // chi cho phep nhan vien nop file anh
-		    fileChooser.setFileFilter(new javax.swing.filechooser.FileNameExtensionFilter("Hình ảnh", "jpg", "jpeg", "png"));
+		    JFileChooser fileChooser = new JFileChooser();
+		    fileChooser.setDialogTitle("Chọn hình ảnh nhân viên");
+		    FileNameExtensionFilter filter = new FileNameExtensionFilter("Hình ảnh (JPG, PNG, GIF)", "jpg", "jpeg", "png", "gif");
+		    fileChooser.setFileFilter(filter);
+
 		    int result = fileChooser.showOpenDialog(this);
+		    if (result == JFileChooser.APPROVE_OPTION) {
+		        File selectedFile = fileChooser.getSelectedFile();
+		        try {
+		            File destFolder = new File("img/img_employees");
+		            if (!destFolder.exists()) {
+		                destFolder.mkdirs();
+		            }
+		            
+		            File destFile = new File(destFolder, selectedFile.getName());
+		            Files.copy(selectedFile.toPath(), destFile.toPath(), StandardCopyOption.REPLACE_EXISTING);
 
-		    if (result == javax.swing.JFileChooser.APPROVE_OPTION) {
-		        java.io.File file = fileChooser.getSelectedFile();
-		        duongDanAnh = file.getAbsolutePath(); // luu lai duong dan vao database
+		            duongDanAnh = "img/img_employees/" + selectedFile.getName();
+		            hienThiAnh(duongDanAnh);
 
-		        // chinh kich thuoc
-		        javax.swing.ImageIcon icon = new javax.swing.ImageIcon(
-		            new javax.swing.ImageIcon(duongDanAnh).getImage().getScaledInstance(150, 200, java.awt.Image.SCALE_SMOOTH)
-		        );
-		        lblAvatar.setIcon(icon); 
+		        } catch (IOException ex) {
+		            ex.printStackTrace();
+		            JOptionPane.showMessageDialog(this, "Lỗi khi lưu file ảnh!");
+		        }
 		    }
 		}
 		
@@ -481,36 +493,7 @@ public class NhanVienGUI extends JPanel implements ActionListener, MouseListener
 		        }
 		    }
 		}
-		else if (o.equals(btnPickAvatar)) {
-			JFileChooser fileChooser = new JFileChooser();
-			fileChooser.setDialogTitle("Chọn hình ảnh sản phẩm");
-			// chi cho phep chon anh
-			FileNameExtensionFilter filter = new FileNameExtensionFilter("Hình ảnh (JPG, PNG, GIF)", "jpg", "jpeg",
-					"png", "gif");
-			fileChooser.setFileFilter(filter);
-
-			int result = fileChooser.showOpenDialog(this);
-			if (result == JFileChooser.APPROVE_OPTION) {
-				File selectedFile = fileChooser.getSelectedFile();
-				try {
-					File destFolder = new File("img");
-					if (!destFolder.exists()) {
-						destFolder.mkdir();
-					}
-					// coppy file vao img
-					File destFile = new File(destFolder, selectedFile.getName());
-					Files.copy(selectedFile.toPath(), destFile.toPath(), StandardCopyOption.REPLACE_EXISTING);
-
-					duongDanAnh = "img/" + selectedFile.getName();
-					hienThiAnh(duongDanAnh);
-
-				} catch (IOException ex) {
-					ex.printStackTrace();
-					JOptionPane.showMessageDialog(this, "Lỗi khi lưu file ảnh!");
-				}
-			}
-
-		} 
+		
 		// btn sua
 		else if (o.equals(btnSua)) {
 		    int viewRow = table.getSelectedRow();
@@ -592,20 +575,56 @@ public class NhanVienGUI extends JPanel implements ActionListener, MouseListener
 		}
 	}
 	
+	private File layFileAnh(String path) {
+	    if (path == null || path.trim().isEmpty()) return null;
+	    path = path.trim();
+	    
+	    if (path.startsWith("/") || path.startsWith("\\")) {
+	        path = path.substring(1);
+	    }
+	    
+	    File file = new File(path);
+	    if (file.exists()) return file;
+
+	    File fileTrongThuMuc = new File("img/img_employees/" + path);
+	    if (fileTrongThuMuc.exists()) return fileTrongThuMuc;
+
+	    System.out.println("Không tìm thấy ảnh tại: " + file.getAbsolutePath());
+	    return null;
+	}
+	
 	private void hienThiAnh(String path) {
-		if (path == null || path.trim().isEmpty()) {
-			lblAvatar.setIcon(null);
-			return;
-		}
-		File fileAnh = new File(path);
-		if (fileAnh.exists()) {
-			ImageIcon icon = new ImageIcon(path);
-			Image img = icon.getImage();
-			Image scaledImg = img.getScaledInstance(150, 200, Image.SCALE_SMOOTH);
-			lblAvatar.setIcon(new ImageIcon(scaledImg));
-		} else {
-			lblAvatar.setIcon(null);
-		}
+		File fileAnh = layFileAnh(path);
+	    if (fileAnh != null) {
+	        ImageIcon icon = new ImageIcon(fileAnh.getAbsolutePath());
+	        Image scaledImg = icon.getImage().getScaledInstance(150, 200, Image.SCALE_SMOOTH);
+	        lblAvatar.setIcon(new ImageIcon(scaledImg));
+	    } else {
+	        lblAvatar.setIcon(null);
+	    }
+	}
+	
+	private ImageIcon taoIconSacNet(File fileAnh, int maxW, int maxH) {
+	    try {
+	        BufferedImage original = ImageIO.read(fileAnh);
+	        if (original == null) return null;
+
+	        double scale = Math.min((double) maxW / original.getWidth(), (double) maxH / original.getHeight());
+	        int newW = (int) (original.getWidth() * scale);
+	        int newH = (int) (original.getHeight() * scale);
+
+	        BufferedImage resized = new BufferedImage(newW, newH, BufferedImage.TYPE_INT_ARGB);
+	        Graphics2D g2d = resized.createGraphics();
+	        g2d.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC);
+	        g2d.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY);
+	        g2d.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+	        g2d.drawImage(original, 0, 0, newW, newH, null);
+	        g2d.dispose();
+
+	        return new ImageIcon(resized);
+	    } catch (Exception e) {
+	        return null;
+	    }
 	}
 
 	@Override
