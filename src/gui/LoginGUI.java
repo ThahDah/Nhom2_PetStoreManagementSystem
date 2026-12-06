@@ -63,7 +63,7 @@ public class LoginGUI extends JFrame implements ActionListener{
 		UIManager.put("Button.arc", 15);
 		
 		
-		BackgroundPanel pnlMain = new BackgroundPanel("img/background/Background_Login.png") ;
+		BackgroundPanel pnlMain = new BackgroundPanel("/background/Background_Login.png") ;
 		pnlMain.setLayout(new BorderLayout());
 		add(pnlMain);
 		
