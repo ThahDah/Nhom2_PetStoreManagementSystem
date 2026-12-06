@@ -52,6 +52,9 @@ public class PanelThongKeTuanGUI extends JPanel {
     private JTextArea txtDeXuatDichVu;
     
     private ThongKeTheoTuanDAO tkDao;
+    private static final Color COLOR_DOANH_THU = new Color(0, 100, 255);    // xanh duong
+    private static final Color COLOR_CHI_PHI   = new Color(255, 140, 0);  // cam
+    private static final Color COLOR_LOI_NHUAN = new Color(0, 150, 0); 	//xanh la
     
     public PanelThongKeTuanGUI() {
         tkDao = new ThongKeTheoTuanDAO(); 
@@ -74,12 +77,15 @@ public class PanelThongKeTuanGUI extends JPanel {
         pnlMainContent.setBackground(Color.WHITE);
         pnlMainContent.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
 
+        Color mauKH = new Color(100, 0, 100);
+        Color mauKhac = new Color(50, 50, 50);
         // --- 1. KHOI TAO VA THEM SECTION TONG QUAN
         initTongQuanComponents();
         JPanel pnlSectionTongQuan = createThongKeSection(
             "1. THỐNG KÊ TỔNG QUAN", 
             new JLabel[]{tq_DoanhThu, tq_ChiPhi, tq_LoiNhuan, tq_KhachHang, tq_HoaDon}, 
             new String[]{"Tổng doanh thu", "Tổng chi phí", "Lợi nhuận", "Khách hàng", "Tổng hóa đơn"}, 
+            new Color[]{COLOR_DOANH_THU, COLOR_CHI_PHI, COLOR_LOI_NHUAN, mauKH, mauKhac},
             chartLineTongQuan, txtDeXuatTongQuan
         );
 
@@ -89,6 +95,7 @@ public class PanelThongKeTuanGUI extends JPanel {
             "2. THỐNG KÊ HOẠT ĐỘNG BÁN SẢN PHẨM", 
             new JLabel[]{sp_DoanhThu, sp_ChiPhi, sp_LoiNhuan, sp_KhachHang, sp_HoaDon, sp_SanPham}, 
             new String[]{"Doanh thu SP", "Chi phí SP", "Lợi nhuận SP", "KH mua SP", "Hóa đơn SP", "Số SP bán ra"}, 
+            new Color[]{COLOR_DOANH_THU, COLOR_CHI_PHI, COLOR_LOI_NHUAN, mauKH, mauKhac, mauKhac},
             chartLineSanPham, txtDeXuatSanPham 
         );
 
@@ -98,6 +105,7 @@ public class PanelThongKeTuanGUI extends JPanel {
             "3. THỐNG KÊ HOẠT ĐỘNG DỊCH VỤ", 
             new JLabel[]{dv_DoanhThu, dv_KhachHang, dv_HoaDon, dv_DichVu}, // Truyền 4 Label
             new String[]{"Doanh thu DV", "KH dùng DV", "Hóa đơn DV", "Số lượt DV"}, // Truyền 4 Title
+            new Color[]{COLOR_DOANH_THU, mauKH, mauKhac, mauKhac},
             chartBarDichVu, txtDeXuatDichVu 
         );
 
@@ -118,7 +126,7 @@ public class PanelThongKeTuanGUI extends JPanel {
     // ====================================================================
     // HAM TAO MOT KHOI (SECTION) CHUAN DE DUNG CHUNG CHO 3 PHAN
     // ====================================================================
-    private JPanel createThongKeSection(String titleStr, JLabel[] kpis, String[] kpiTitles, ChartPanel chart, JTextArea txtDeXuat) {
+    private JPanel createThongKeSection(String titleStr, JLabel[] kpis, String[] kpiTitles, Color[] titleColors, ChartPanel chart, JTextArea txtDeXuat) {
         JPanel pnlSection = new JPanel();
         pnlSection.setLayout(new BoxLayout(pnlSection, BoxLayout.Y_AXIS));
         pnlSection.setBackground(Color.WHITE);
@@ -137,10 +145,17 @@ public class PanelThongKeTuanGUI extends JPanel {
         pnlCards.setMaximumSize(new Dimension(Integer.MAX_VALUE, 90));
         
         Color nenChanh = new Color(239, 227, 202);
-        Color[] colors = {Color.GREEN, Color.ORANGE, new Color(0, 128, 0), new Color(100, 0, 100), new Color(50, 50, 50), new Color(50, 50, 50)};
+        Color[] colors = {
+            COLOR_DOANH_THU,
+            COLOR_CHI_PHI,      
+            COLOR_LOI_NHUAN,   
+            new Color(100, 0, 100),
+            new Color(50, 50, 50),    
+            new Color(50, 50, 50)      
+        };
         
         for (int i = 0; i < soCot; i++) {
-            pnlCards.add(createCard(kpiTitles[i], kpis[i], colors[i], nenChanh));
+            pnlCards.add(createCard(kpiTitles[i], kpis[i], titleColors[i], nenChanh));
         }
 
         // --- KHOI BIEU DO VA DE XUAT
@@ -276,9 +291,9 @@ public class PanelThongKeTuanGUI extends JPanel {
         renderer.setSeriesShapesVisible(1, true);
         renderer.setSeriesShapesVisible(2, true);
     
-        renderer.setSeriesPaint(0, new Color(0, 150, 0)); // Doanh thu
-        renderer.setSeriesPaint(1, new Color(255, 140, 0)); // Chi phí
-        renderer.setSeriesPaint(2, new Color(0, 100, 255)); // Lợi nhuận
+        renderer.setSeriesPaint(0, COLOR_DOANH_THU); // Doanh thu
+        renderer.setSeriesPaint(1, COLOR_CHI_PHI);   // Chi phi
+        renderer.setSeriesPaint(2, COLOR_LOI_NHUAN); // Loi nhuan
         plot.setRenderer(renderer);
         
         plot.setBackgroundPaint(Color.WHITE);
@@ -374,7 +389,7 @@ public class PanelThongKeTuanGUI extends JPanel {
                     tq_LoiNhuan.setText(df.format(lnTQ));
                     tq_KhachHang.setText(khTQ + " khách");
                     tq_HoaDon.setText(hdTQ + " đơn");
-                    tq_LoiNhuan.setForeground(lnTQ >= 0 ? new Color(0, 150, 0) : Color.RED);
+                    tq_LoiNhuan.setForeground(lnTQ >= 0 ? COLOR_LOI_NHUAN : Color.RED);
                     
                     if (lnTQ > 0) txtDeXuatTongQuan.setText("Doanh thu tốt, đạt lợi nhuận " + df.format(lnTQ) + ".");
                     else if (lnTQ < 0) txtDeXuatTongQuan.setText("Lợi nhuận đang âm (" + df.format(lnTQ) + "), cần rà soát lại chi phí.");
@@ -399,7 +414,7 @@ public class PanelThongKeTuanGUI extends JPanel {
                     sp_HoaDon.setText(hdSP + " đơn");
                     sp_SanPham.setText(slSP + " SP");
                     
-                    sp_LoiNhuan.setForeground(lnSP >= 0 ? new Color(0, 150, 0) : Color.RED);
+                    sp_LoiNhuan.setForeground(lnSP >= 0 ? COLOR_LOI_NHUAN : Color.RED);
                     txtDeXuatSanPham.setText("Đề xuất mảng sản phẩm: " + (dtSP > 0 ? "Tiếp tục đẩy mạnh bán hàng." : "Chưa có lượt mua."));
 
                     DefaultCategoryDataset lineSpData = new DefaultCategoryDataset();
@@ -465,7 +480,7 @@ public class PanelThongKeTuanGUI extends JPanel {
         plot.getRangeAxis().setTickLabelFont(new Font("Arial", Font.PLAIN, 11));
         
         org.jfree.chart.renderer.category.BarRenderer renderer = (org.jfree.chart.renderer.category.BarRenderer) plot.getRenderer();
-        renderer.setSeriesPaint(0, new Color(0, 153, 204));
+        renderer.setSeriesPaint(0, COLOR_DOANH_THU);
         // bo goc cot
         renderer.setBarPainter(new org.jfree.chart.renderer.category.StandardBarPainter());
         

@@ -42,6 +42,10 @@ import dao.ThongKeTheoThangDAO;
 @SuppressWarnings("serial")
 public class PanelThongKeThangGUI extends JPanel {
 	private ThongKeTheoThangDAO tkDao;
+	private static final Color COLOR_DOANH_THU = new Color(0, 100, 255); // Xanh dương
+    private static final Color COLOR_CHI_PHI   = new Color(255, 140, 0); // Cam
+    private static final Color COLOR_LOI_NHUAN = new Color(0, 150, 0);   // xanh la
+	
     // --- khai bao bien phan 1: tong quan
     private JLabel tq_DoanhThu, tq_ChiPhi, tq_LoiNhuan, tq_KhachHang, tq_HoaDon;
     private ChartPanel chartLineTongQuan;
@@ -117,21 +121,27 @@ public class PanelThongKeThangGUI extends JPanel {
         pnlMainContent.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
 
         initTongQuanComponents();
+        
+        Color mauKH = new Color(100, 0, 100);
+        Color mauKhac = new Color(50, 50, 50);
         JPanel pnlSectionTongQuan = createThongKeSection("1. THỐNG KÊ TỔNG QUAN", 
             new JLabel[]{tq_DoanhThu, tq_ChiPhi, tq_LoiNhuan, tq_KhachHang, tq_HoaDon}, 
             new String[]{"Tổng doanh thu", "Tổng chi phí", "Lợi nhuận", "Khách hàng", "Tổng hóa đơn"}, 
+            new Color[]{COLOR_DOANH_THU, COLOR_CHI_PHI, COLOR_LOI_NHUAN, mauKH, mauKhac},
             chartLineTongQuan, txtDeXuatTongQuan);
 
         initSanPhamComponents();
         JPanel pnlSectionSanPham = createThongKeSection("2. THỐNG KÊ HOẠT ĐỘNG BÁN SẢN PHẨM", 
             new JLabel[]{sp_DoanhThu, sp_ChiPhi, sp_LoiNhuan, sp_KhachHang, sp_HoaDon, sp_SanPham}, 
-            new String[]{"Doanh thu SP", "Chi phí SP", "Lợi nhuận SP", "KH mua SP", "Hóa đơn SP", "Số SP bán ra"}, 
+            new String[]{"Doanh thu SP", "Chi phí SP", "Lợi nhuận SP", "KH mua SP", "Hóa đơn SP", "Số SP bán ra"},
+            new Color[]{COLOR_DOANH_THU, COLOR_CHI_PHI, COLOR_LOI_NHUAN, mauKH, mauKhac, mauKhac},
             chartLineSanPham, txtDeXuatSanPham);
 
         initDichVuComponents();
         JPanel pnlSectionDichVu = createThongKeSection("3. THỐNG KÊ HOẠT ĐỘNG DỊCH VỤ", 
             new JLabel[]{dv_DoanhThu, dv_KhachHang, dv_HoaDon, dv_DichVu}, 
             new String[]{"Doanh thu DV", "KH dùng DV", "Hóa đơn DV", "Số lượt DV"}, 
+            new Color[]{COLOR_DOANH_THU, mauKH, mauKhac, mauKhac},
             chartBarDichVu, txtDeXuatDichVu);
 
         pnlMainContent.add(pnlSectionTongQuan);
@@ -177,7 +187,7 @@ public class PanelThongKeThangGUI extends JPanel {
     // ====================================================================
     // HAM TAO MOT KHOI (SECTION) CHUAN (Giữ nguyên)
     // ====================================================================
-    private JPanel createThongKeSection(String titleStr, JLabel[] kpis, String[] kpiTitles, ChartPanel chart, JTextArea txtDeXuat) {
+    private JPanel createThongKeSection(String titleStr, JLabel[] kpis, String[] kpiTitles, Color[] titleColors, ChartPanel chart, JTextArea txtDeXuat) {
         JPanel pnlSection = new JPanel();
         pnlSection.setLayout(new BoxLayout(pnlSection, BoxLayout.Y_AXIS));
         pnlSection.setBackground(Color.WHITE);
@@ -193,8 +203,9 @@ public class PanelThongKeThangGUI extends JPanel {
         pnlCards.setMaximumSize(new Dimension(Integer.MAX_VALUE, 90));
         
         Color nenChanh = new Color(239, 227, 202);
-        Color[] colors = {Color.GREEN, Color.ORANGE, new Color(0, 128, 0), new Color(100, 0, 100), new Color(50, 50, 50), new Color(50, 50, 50)};
-        for (int i = 0; i < soCot; i++) pnlCards.add(createCard(kpiTitles[i], kpis[i], colors[i], nenChanh));
+        for (int i = 0; i < soCot; i++) {
+            pnlCards.add(createCard(kpiTitles[i], kpis[i], titleColors[i], nenChanh));
+        }
 
         JPanel pnlMiddle = new JPanel(new BorderLayout(15, 0));
         pnlMiddle.setBackground(Color.WHITE);
@@ -296,9 +307,9 @@ public class PanelThongKeThangGUI extends JPanel {
         renderer.setSeriesStroke(0, stroke); renderer.setSeriesStroke(1, stroke); renderer.setSeriesStroke(2, stroke);
         renderer.setSeriesShapesVisible(0, true); renderer.setSeriesShapesVisible(1, true); renderer.setSeriesShapesVisible(2, true);
     
-        renderer.setSeriesPaint(0, new Color(0, 150, 0)); 
-        renderer.setSeriesPaint(1, new Color(255, 140, 0)); 
-        renderer.setSeriesPaint(2, new Color(0, 100, 255)); 
+        renderer.setSeriesPaint(0, COLOR_DOANH_THU); // Doanh thu (Xanh duong)
+        renderer.setSeriesPaint(1, COLOR_CHI_PHI);   // Chi phi (Cam)
+        renderer.setSeriesPaint(2, COLOR_LOI_NHUAN); 
         plot.setRenderer(renderer);
         
         plot.setBackgroundPaint(Color.WHITE);
@@ -331,7 +342,7 @@ public class PanelThongKeThangGUI extends JPanel {
         plot.getRangeAxis().setTickLabelFont(new Font("Arial", Font.PLAIN, 11));
         
         org.jfree.chart.renderer.category.BarRenderer renderer = (org.jfree.chart.renderer.category.BarRenderer) plot.getRenderer();
-        renderer.setSeriesPaint(0, new Color(0, 153, 204));
+        renderer.setSeriesPaint(0, COLOR_DOANH_THU);
         ((NumberAxis) plot.getRangeAxis()).setNumberFormatOverride(new DecimalFormat("#,###"));
         
         ChartPanel cp = new ChartPanel(chart);
@@ -403,7 +414,7 @@ public class PanelThongKeThangGUI extends JPanel {
                     tq_LoiNhuan.setText(df.format(lnTQ));
                     tq_KhachHang.setText(khTQ + " khách");
                     tq_HoaDon.setText(hdTQ + " đơn");
-                    tq_LoiNhuan.setForeground(lnTQ >= 0 ? new Color(0, 150, 0) : Color.RED);
+                    tq_LoiNhuan.setForeground(lnTQ >= 0 ? COLOR_LOI_NHUAN : Color.RED);
                     
                     DefaultCategoryDataset lineTqData = new DefaultCategoryDataset();
                     for (LocalDate date = start; !date.isAfter(end); date = date.plusDays(1)) {
@@ -421,7 +432,7 @@ public class PanelThongKeThangGUI extends JPanel {
                     sp_KhachHang.setText(khSP + " khách");
                     sp_HoaDon.setText(hdSP + " đơn");
                     sp_SanPham.setText(slSP + " SP");
-                    sp_LoiNhuan.setForeground(lnSP >= 0 ? new Color(0, 150, 0) : Color.RED);
+                    sp_LoiNhuan.setForeground(lnSP >= 0 ? COLOR_LOI_NHUAN : Color.RED);
 
                     DefaultCategoryDataset lineSpData = new DefaultCategoryDataset();
                     for (LocalDate date = start; !date.isAfter(end); date = date.plusDays(1)) {
