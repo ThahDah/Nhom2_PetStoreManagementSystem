@@ -52,6 +52,7 @@ public class KhachHangGUI extends JPanel implements ActionListener, MouseListene
 	private JButton btnThem;
 	private JButton btnCapNhat;
 	private JButton btnXoa;
+	private JButton btnLichSuGD;
 	private JTextField txtTimTenKH;
 	private JTextField txtTimSDTKH;
 	private JTextField txtTimMKH;
@@ -150,6 +151,9 @@ public class KhachHangGUI extends JPanel implements ActionListener, MouseListene
 		JPanel menu2=new JPanel();
 		menu2.add(Box.createHorizontalStrut(5));
 		btnPhatSinhMa=new JButton("Phát sinh mã");
+		btnLichSuGD = new JButton("Lịch sử giao dịch");
+		menu2.add(Box.createHorizontalStrut(5));
+		menu2.add(btnLichSuGD);
 		
 		menu2.add(Box.createHorizontalStrut(5));
 		menu2.add(btnPhatSinhMa);
@@ -189,9 +193,9 @@ public class KhachHangGUI extends JPanel implements ActionListener, MouseListene
 		    @Override
 		    public Class<?> getColumnClass(int columnIndex) {
 		        // khai bao cot la so nguyen
-		        if (columnIndex == 3 || columnIndex == 4) {
-		            return Integer.class;
-		        }
+			    	if (columnIndex == 4) {
+			    	    return Integer.class;
+			    	}
 		        return String.class;
 		    }
 		    @Override
@@ -224,6 +228,7 @@ public class KhachHangGUI extends JPanel implements ActionListener, MouseListene
 		btnLamMoi.addActionListener(this);
 		btnTimKiem.addActionListener(this);
 		btnPhatSinhMa.addActionListener(this);
+		btnLichSuGD.addActionListener(this);
 		//dk sk click chuot
 		table.addMouseListener(this);
 		
@@ -456,6 +461,22 @@ public class KhachHangGUI extends JPanel implements ActionListener, MouseListene
 			txtDiemTLKH.setText("0");
 			
 			txtTimSDTKH.setText("");
+		}
+		else if (o.equals(btnLichSuGD)) {
+		    int viewRow = table.getSelectedRow();
+		    if (viewRow < 0) {
+		        JOptionPane.showMessageDialog(this, "Vui lòng chọn khách hàng cần xem lịch sử giao dịch!");
+		        return;
+		    }
+		    int row = table.convertRowIndexToModel(viewRow);
+		    String maKH = model.getValueAt(row, 0).toString();
+		    String tenKH = model.getValueAt(row, 1).toString();
+		    String sdt = model.getValueAt(row, 2).toString();
+
+		    LichSuGiaoDichDialogGUI dialog = new LichSuGiaoDichDialogGUI(
+		        SwingUtilities.getWindowAncestor(this), maKH, tenKH, sdt, kh_dao
+		    );
+		    dialog.setVisible(true);
 		}
 	}
 
