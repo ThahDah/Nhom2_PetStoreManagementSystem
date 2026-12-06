@@ -3,7 +3,7 @@ package gui;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Component;
-
+import java.awt.Cursor;
 import java.awt.Font;
 import java.awt.Graphics;
 import java.awt.GridLayout;
@@ -79,6 +79,7 @@ public class LoginGUI extends JFrame implements ActionListener{
 
 		// Tên cửa hàng
 		JLabel lblTitle = new JLabel("LAND");
+		lblTitle.setForeground(new Color(27, 94, 32));
 		lblTitle.setFont(new Font("Arial", Font.BOLD, 20));
 		lblTitle.setAlignmentX(Component.CENTER_ALIGNMENT);
 
@@ -171,6 +172,9 @@ public class LoginGUI extends JFrame implements ActionListener{
 		btnLogin = new JButton("Đăng nhập");
 		btnExit = new JButton("Thoát");
 		
+		btnLogin.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+		btnExit.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+		
 		pnlFeature.add(btnLogin);
 		pnlFeature.add(btnExit);
 		pnlMain.add(pnlFeature, BorderLayout.SOUTH);
@@ -180,6 +184,7 @@ public class LoginGUI extends JFrame implements ActionListener{
 		btnExit.addActionListener(this);
 		btnLogin.addActionListener(this);
 		txtPassword.addActionListener(this);
+		txtUserName.addActionListener(this);
 	}
 		
 	@Override
@@ -188,7 +193,11 @@ public class LoginGUI extends JFrame implements ActionListener{
 
 		if (o == btnExit) {
 			System.exit(0);
-		} else if (o == btnLogin || o == txtPassword) {
+		} 
+		else if(o == txtUserName) {
+			txtPassword.requestFocusInWindow();
+		}
+		else if (o == btnLogin || o == txtPassword) {
 			String tenTaiKhoan = txtUserName.getText().trim();
 			String matKhau = new String(txtPassword.getPassword());
 			if (tenTaiKhoan.isEmpty() || matKhau.isEmpty()) {

@@ -106,7 +106,7 @@ public class NhanVienGUI extends JPanel implements ActionListener, MouseListener
 
 		// Tieu de Noth
 		JPanel notharea = new JPanel();
-		JLabel lblNTitile = new JLabel("Quản lý nhân viên");
+		JLabel lblNTitile = new JLabel("Nhân viên");
 		lblNTitile.setFont(new Font("Arial", Font.BOLD, 30));
 		lblNTitile.setForeground(new Color(232, 116, 59));
 		notharea.add(lblNTitile);
