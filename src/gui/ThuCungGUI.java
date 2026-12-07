@@ -2,11 +2,13 @@ package gui;
 
 import java.awt.BorderLayout;
 import java.awt.Color;
+import java.awt.Cursor;
 import java.awt.Font;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseListener;
+import java.sql.SQLException;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -34,6 +36,7 @@ import javax.swing.table.TableRowSorter;
 
 import com.formdev.flatlaf.FlatLightLaf;
 
+import connectDB.ConnectDB;
 import entity.DoHungDu;
 import entity.KhachHang;
 import entity.Loai;
@@ -174,9 +177,13 @@ public class ThuCungGUI extends JPanel implements ActionListener, MouseListener 
 
         JPanel menu = new JPanel();
         btnThem = new JButton("Thêm");
+        btnThem.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         btnCapNhat = new JButton("Cập nhật");
+        btnCapNhat.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         btnXoa = new JButton("Xóa");
+        btnXoa.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         btnLamMoi = new JButton("Làm mới");
+        btnLamMoi.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         
         // dk sk cho cac nut
         btnThem.addActionListener(this);
@@ -198,6 +205,7 @@ public class ThuCungGUI extends JPanel implements ActionListener, MouseListener 
         // nut phat sinh ma
         JPanel menu2 = new JPanel();
         btnPhatSinhMa = new JButton("Phát sinh mã");
+        btnPhatSinhMa.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         btnPhatSinhMa.addActionListener(this); //dk su kien
         
         menu2.add(Box.createHorizontalStrut(5));
@@ -224,6 +232,7 @@ public class ThuCungGUI extends JPanel implements ActionListener, MouseListener 
   		
   		
   		btnTimKiem = new JButton("Tìm kiếm");
+  		btnTimKiem.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
   		pTimKH.add(btnTimKiem);
   		btnTimKiem.addActionListener(this);
   		
@@ -272,11 +281,11 @@ public class ThuCungGUI extends JPanel implements ActionListener, MouseListener 
 
         //ket noi database
          try {
-             connectDB.ConnectDB.getInstance().connect();
+             ConnectDB.getInstance().connect();
              System.out.println("Kết nối cơ sở dữ liệu thành công!");
              loadComboBoxKhachHang();
              DocDuLieuVaoTable();
-         } catch (java.sql.SQLException e) {
+         } catch (SQLException e) {
              e.printStackTrace();
              JOptionPane.showMessageDialog(this, "Không thể kết nối tới CSDL!\n" + e.getMessage());
          }

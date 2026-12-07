@@ -47,6 +47,8 @@ import javax.swing.filechooser.FileNameExtensionFilter;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.TableRowSorter;
+
+import common.Config;
 import dao.NhanVienDAO;
 import entity.NhanVien;
 import entity.TrangThai;
@@ -429,31 +431,52 @@ public class NhanVienGUI extends JPanel implements ActionListener, MouseListener
 		}
 		
 		else if (o.equals(btnPickAvatar)) {
-		    JFileChooser fileChooser = new JFileChooser();
-		    fileChooser.setDialogTitle("Chọn hình ảnh nhân viên");
-		    FileNameExtensionFilter filter = new FileNameExtensionFilter("Hình ảnh (JPG, PNG, GIF)", "jpg", "jpeg", "png", "gif");
-		    fileChooser.setFileFilter(filter);
+//		    JFileChooser fileChooser = new JFileChooser();
+//		    fileChooser.setDialogTitle("Chọn hình ảnh nhân viên");
+//		    FileNameExtensionFilter filter = new FileNameExtensionFilter("Hình ảnh (JPG, PNG, GIF)", "jpg", "jpeg", "png", "gif");
+//		    fileChooser.setFileFilter(filter);
+//
+//		    int result = fileChooser.showOpenDialog(this);
+//		    if (result == JFileChooser.APPROVE_OPTION) {
+//		        File selectedFile = fileChooser.getSelectedFile();
+//		        try {
+//		            File destFolder = new File("img/img_employees");
+//		            if (!destFolder.exists()) {
+//		                destFolder.mkdirs();
+//		            }
+//		            
+//		            File destFile = new File(destFolder, selectedFile.getName());
+//		            Files.copy(selectedFile.toPath(), destFile.toPath(), StandardCopyOption.REPLACE_EXISTING);
+//
+//		            duongDanAnh = "img/img_employees/" + selectedFile.getName();
+//		            hienThiAnh(duongDanAnh);
+//
+//		        } catch (IOException ex) {
+//		            ex.printStackTrace();
+//		            JOptionPane.showMessageDialog(this, "Lỗi khi lưu file ảnh!");
+//		        }
+//		    }
+			 JFileChooser fileChooser = new JFileChooser();
+			    fileChooser.setDialogTitle("Chọn hình ảnh nhân viên");
+			    FileNameExtensionFilter filter = new FileNameExtensionFilter("Hình ảnh (JPG, PNG, GIF)", "jpg", "jpeg", "png", "gif");
+			    fileChooser.setFileFilter(filter);
 
-		    int result = fileChooser.showOpenDialog(this);
-		    if (result == JFileChooser.APPROVE_OPTION) {
-		        File selectedFile = fileChooser.getSelectedFile();
-		        try {
-		            File destFolder = new File("img/img_employees");
-		            if (!destFolder.exists()) {
-		                destFolder.mkdirs();
-		            }
-		            
-		            File destFile = new File(destFolder, selectedFile.getName());
-		            Files.copy(selectedFile.toPath(), destFile.toPath(), StandardCopyOption.REPLACE_EXISTING);
+			    int result = fileChooser.showOpenDialog(this);
+			    if (result == JFileChooser.APPROVE_OPTION) {
+			        File selectedFile = fileChooser.getSelectedFile();
+			        try {
+			            File destFile = new File(getThuMucAnh(), selectedFile.getName());
+			            Files.copy(selectedFile.toPath(), destFile.toPath(), StandardCopyOption.REPLACE_EXISTING);
 
-		            duongDanAnh = "img/img_employees/" + selectedFile.getName();
-		            hienThiAnh(duongDanAnh);
+			            duongDanAnh = "img/img_employees/" + selectedFile.getName(); // vẫn lưu dạng này vào DB
+			            hienThiAnh(duongDanAnh);
 
-		        } catch (IOException ex) {
-		            ex.printStackTrace();
-		            JOptionPane.showMessageDialog(this, "Lỗi khi lưu file ảnh!");
-		        }
-		    }
+			            iconCache.clear(); // để bảng cập nhật nếu ghi đè ảnh cùng tên
+			        } catch (IOException ex) {
+			            ex.printStackTrace();
+			            JOptionPane.showMessageDialog(this, "Lỗi khi lưu file ảnh!");
+			        }
+			    }
 		}
 		
 		//btn them
@@ -575,21 +598,51 @@ public class NhanVienGUI extends JPanel implements ActionListener, MouseListener
 		}
 	}
 	
+	private File getThuMucAnh() {
+	    File base;
+	    try {
+	        base = new File(NhanVienGUI.class.getProtectionDomain()
+	                .getCodeSource().getLocation().toURI());
+	        // Nếu chạy từ JAR thì base là file .jar -> lấy thư mục cha
+	        // Nếu chạy từ IDE thì base là thư mục bin/classes -> lấy thư mục project
+	        base = base.isFile() ? base.getParentFile() : new File(System.getProperty("user.dir"));
+	    } catch (Exception e) {
+	        base = new File(System.getProperty("user.dir"));
+	    }
+	    File dir = new File(base, Config.THU_MUC_ANH);
+	    if (!dir.exists()) dir.mkdirs();
+	    return dir;
+	}
+	
+//	private File layFileAnh(String path) {
+//	    if (path == null || path.trim().isEmpty()) return null;
+//	    path = path.trim();
+//	    
+//	    if (path.startsWith("/") || path.startsWith("\\")) {
+//	        path = path.substring(1);
+//	    }
+//	    
+//	    File file = new File(path);
+//	    if (file.exists()) return file;
+//
+//	    File fileTrongThuMuc = new File("img/img_employees/" + path);
+//	    if (fileTrongThuMuc.exists()) return fileTrongThuMuc;
+//
+//	    System.out.println("Không tìm thấy ảnh tại: " + file.getAbsolutePath());
+//	    return null;
+//	}
 	private File layFileAnh(String path) {
 	    if (path == null || path.trim().isEmpty()) return null;
-	    path = path.trim();
-	    
-	    if (path.startsWith("/") || path.startsWith("\\")) {
-	        path = path.substring(1);
-	    }
-	    
-	    File file = new File(path);
-	    if (file.exists()) return file;
+	    path = path.trim().replace("\\", "/");
+	    if (path.startsWith("/")) path = path.substring(1);
 
-	    File fileTrongThuMuc = new File("img/img_employees/" + path);
-	    if (fileTrongThuMuc.exists()) return fileTrongThuMuc;
+	    // Chỉ lấy tên file, vì DB lưu "img/img_employees/abc.jpg"
+	    String tenFile = path.substring(path.lastIndexOf('/') + 1);
 
-	    System.out.println("Không tìm thấy ảnh tại: " + file.getAbsolutePath());
+	    File f = new File(getThuMucAnh(), tenFile);
+	    if (f.exists()) return f;
+
+	    System.out.println("Không tìm thấy ảnh tại: " + f.getAbsolutePath());
 	    return null;
 	}
 	

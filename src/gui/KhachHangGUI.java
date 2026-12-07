@@ -3,11 +3,13 @@ package gui;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Component;
+import java.awt.Cursor;
 import java.awt.Font;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseListener;
+import java.sql.SQLException;
 import java.util.ArrayList;
 
 import javax.swing.AbstractButton;
@@ -133,9 +135,13 @@ public class KhachHangGUI extends JPanel implements ActionListener, MouseListene
 		
 		JPanel menu=new JPanel();
 		btnThem=new JButton("Thêm");
+		btnThem.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
 		btnCapNhat=new JButton("Cập nhật");
+		btnCapNhat.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
 		btnXoa=new JButton("Xóa");
+		btnXoa.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
 		btnLamMoi=new JButton("Làm mới");
+		btnLamMoi.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
 		menu.add(btnThem);
 		menu.add(Box.createHorizontalStrut(5));
 		menu.add(btnCapNhat);
@@ -151,7 +157,9 @@ public class KhachHangGUI extends JPanel implements ActionListener, MouseListene
 		JPanel menu2=new JPanel();
 		menu2.add(Box.createHorizontalStrut(5));
 		btnPhatSinhMa=new JButton("Phát sinh mã");
+		btnPhatSinhMa.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
 		btnLichSuGD = new JButton("Lịch sử giao dịch");
+		btnLichSuGD.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
 		menu2.add(Box.createHorizontalStrut(5));
 		menu2.add(btnLichSuGD);
 		
@@ -181,6 +189,7 @@ public class KhachHangGUI extends JPanel implements ActionListener, MouseListene
 		
 		
 		btnTimKiem = new JButton("Tìm kiếm");
+		btnTimKiem.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
 		pTimKH.add(btnTimKiem);
 		
 		c.add(pTimKH);
@@ -233,13 +242,13 @@ public class KhachHangGUI extends JPanel implements ActionListener, MouseListene
 		table.addMouseListener(this);
 		
 		try {
-			connectDB.ConnectDB.getInstance().connect();
+			ConnectDB.getInstance().connect();
 			System.out.println("Kết nối cơ sở dữ liệu thành công!");
 			
 			// ghi mo app, du lieu hien len lien
 			DocDuLieuVaoTable(); 
 			
-		} catch (java.sql.SQLException e) {
+		} catch (SQLException e) {
 			e.printStackTrace();
 			JOptionPane.showMessageDialog(this, "Không thể kết nối tới Cơ sở dữ liệu!\n" + e.getMessage());
 		}

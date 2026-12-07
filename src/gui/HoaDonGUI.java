@@ -3,6 +3,7 @@ package gui;
 
 import java.awt.BorderLayout;
 import java.awt.Color;
+import java.awt.Cursor;
 import java.awt.Dialog;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
@@ -98,8 +99,11 @@ public class HoaDonGUI extends JPanel implements ActionListener, MouseListener {
         JPanel pnlTrangThai = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
 
         btnTatCa = taoNut("Tất cả");
+        btnTatCa.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         btnChuaThanhToan = taoNut("Chưa thanh toán");
+        btnChuaThanhToan.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         btnDaThanhToan = taoNut("Đã thanh toán");
+        btnDaThanhToan.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         // combobox chon thoi gian
         cboThoiGian = new JComboBox<>(new String[] {
         	    "Hôm nay",
@@ -110,6 +114,7 @@ public class HoaDonGUI extends JPanel implements ActionListener, MouseListener {
         	});
         cboThoiGian.setPreferredSize(new Dimension(180, 34));
         cboThoiGian.setFont(new Font("Arial", Font.BOLD, 11));
+        cboThoiGian.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         cboThoiGian.setSelectedIndex(0); // Chon mat dinh hom nay
         pnlTrangThai.add(btnTatCa);
         pnlTrangThai.add(btnChuaThanhToan);
@@ -122,6 +127,7 @@ public class HoaDonGUI extends JPanel implements ActionListener, MouseListener {
                 "Hóa đơn dịch vụ"
         });
         cboLoaiHoaDon.setPreferredSize(new Dimension(165, 34));
+        cboLoaiHoaDon.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         cboLoaiHoaDon.setFont(new Font("Arial", Font.BOLD, 10));
         pnlTrangThai.add(cboLoaiHoaDon);
         pnlBoLoc.add(pnlTrangThai, BorderLayout.WEST);

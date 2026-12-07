@@ -178,116 +178,47 @@ import entity.SanPham;
 			
 			//Nút bán hàng
 			btnBanHang = new JButton("Bán hàng");
-			btnBanHang.setIcon(icon.taoIconTuFile("img/icon/icon_cart.svg"));
-			btnBanHang.setBorderPainted(false);
-			btnBanHang.setOpaque(false);
-			btnBanHang.setFocusPainted(false);
-			btnBanHang.setContentAreaFilled(false);
-			btnBanHang.setHorizontalAlignment(SwingConstants.LEFT); 
-			btnBanHang.setIconTextGap(15); 
-			btnBanHang.setBorder(BorderFactory.createEmptyBorder(5, 20, 5, 5));
+			taoNutMenu(btnBanHang, "img/icon/icon_cart.svg");
 			
 			//Nút Sản phẩm
 			btnSanPham = new JButton("Sản phẩm");
-			btnSanPham.setIcon(icon.taoIconTuFile("img/icon/icon_product.svg"));
-			btnSanPham.setBorderPainted(false);
-			btnSanPham.setFocusPainted(false);
-			btnSanPham.setContentAreaFilled(false);
-			btnSanPham.setHorizontalAlignment(SwingConstants.LEFT); 
-			btnSanPham.setIconTextGap(15); 
-			btnSanPham.setBorder(BorderFactory.createEmptyBorder(5, 20, 5, 5));	
+			taoNutMenu(btnSanPham, "img/icon/icon_product.svg");
 			
 			//Nút hóa đơn
 			btnHoaDon = new JButton("Hóa đơn");
-			btnHoaDon.setIcon(icon.taoIconTuFile("img/icon/icon_invoice.svg"));
-			btnHoaDon.setBorderPainted(false);
-			btnHoaDon.setFocusPainted(false);
-			btnHoaDon.setContentAreaFilled(false);
-			btnHoaDon.setHorizontalAlignment(SwingConstants.LEFT); 
-			btnHoaDon.setIconTextGap(15); 
-			btnHoaDon.setBorder(BorderFactory.createEmptyBorder(5, 20, 5, 5));
-			
+			taoNutMenu(btnHoaDon, "img/icon/icon_invoice.svg");
 			
 			//Nút Khách hàng
 			btnKhachHang = new JButton("Khách hàng");
-			btnKhachHang.setIcon(icon.taoIconTuFile("img/icon/icon_customer.svg"));
-			btnKhachHang.setBorderPainted(false);
-			btnKhachHang.setFocusPainted(false);
-			btnKhachHang.setContentAreaFilled(false);
-			btnKhachHang.setHorizontalAlignment(SwingConstants.LEFT); 
-			btnKhachHang.setIconTextGap(15); 
-			btnKhachHang.setBorder(BorderFactory.createEmptyBorder(5, 20, 5, 5));
+			taoNutMenu(btnKhachHang, "img/icon/icon_customer.svg");
 			
 			//Nút Thống kê
 			btnThongKe = new JButton("Thông kê");
-			btnThongKe.setIcon(icon.taoIconTuFile("img/icon/icon_statistical.svg"));
-			btnThongKe.setBorderPainted(false);
-			btnThongKe.setFocusPainted(false);
-			btnThongKe.setContentAreaFilled(false);
-			btnThongKe.setHorizontalAlignment(SwingConstants.LEFT); 
-			btnThongKe.setIconTextGap(15); 
-			btnThongKe.setBorder(BorderFactory.createEmptyBorder(5, 20, 5, 5));
+			taoNutMenu(btnThongKe, "img/icon/icon_statistical.svg");
 			
 			//Nút Dịch vụ
 			btnDichVu = new JButton("Dịch vụ");
-			btnDichVu.setIcon(icon.taoIconTuFile("img/icon/icon_service.svg"));
-			btnDichVu.setBorderPainted(false);
-			btnDichVu.setFocusPainted(false);
-			btnDichVu.setContentAreaFilled(false);
-			btnDichVu.setHorizontalAlignment(SwingConstants.LEFT); 
-			btnDichVu.setIconTextGap(15); 
-			btnDichVu.setBorder(BorderFactory.createEmptyBorder(5, 20, 5, 5));
+			taoNutMenu(btnDichVu,"img/icon/icon_service.svg");
 			
 			//Nút thú cưng	
 			btnThuCung = new JButton("Thú cưng");
-			btnThuCung.setIcon(icon.taoIconTuFile("img/icon/icon_pet.svg"));
-			btnThuCung.setBorderPainted(false);
-			btnThuCung.setFocusPainted(false);
-			btnThuCung.setContentAreaFilled(false);
-			btnThuCung.setHorizontalAlignment(SwingConstants.LEFT); 
-			btnThuCung.setIconTextGap(15); 
-			btnThuCung.setBorder(BorderFactory.createEmptyBorder(5, 20, 5, 5));
-			
+			taoNutMenu(btnThuCung, "img/icon/icon_pet.svg");
 			
 			//Nút tạo lịch hẹn
 			btnLichHen = new JButton("Lịch hẹn");
-			btnLichHen.setIcon(icon.taoIconTuFile("img/icon/icon_appointment.svg"));
-			btnLichHen.setBorderPainted(false);
-			btnLichHen.setFocusPainted(false);
-			btnLichHen.setContentAreaFilled(false);
-			btnLichHen.setHorizontalAlignment(SwingConstants.LEFT); 
-			btnLichHen.setIconTextGap(15); 
-			btnLichHen.setBorder(BorderFactory.createEmptyBorder(5, 20, 5, 5));
+			taoNutMenu(btnLichHen, "img/icon/icon_appointment.svg");
 			
 			//Nút nhân viên
 			btnNhanVien = new JButton("Nhân viên");
-			btnNhanVien.setIcon(icon.taoIconTuFile("img/icon/icon_employee.svg"));
-			btnNhanVien.setBorderPainted(false);
-			btnNhanVien.setFocusPainted(false);
-			btnNhanVien.setContentAreaFilled(false);
-			btnNhanVien.setHorizontalAlignment(SwingConstants.LEFT); 
-			btnNhanVien.setIconTextGap(15); 
-			btnNhanVien.setBorder(BorderFactory.createEmptyBorder(5, 20, 5, 5));
+			taoNutMenu(btnNhanVien, "img/icon/icon_employee.svg");
 			
 			//Nút Trợ giúp
 
 			btnTroGiup = new JButton("Trợ giúp");
-			btnTroGiup.setIcon(icon.taoIconTuFile("img/icon/icon_help.svg"));
-			btnTroGiup.setBorderPainted(false);
-			btnTroGiup.setFocusPainted(false);
-			btnTroGiup.setContentAreaFilled(false);
-			btnTroGiup.setHorizontalAlignment(SwingConstants.LEFT); 
-			btnTroGiup.setIconTextGap(15); 
-			btnTroGiup.setBorder(BorderFactory.createEmptyBorder(5, 20, 5, 5));
+			taoNutMenu(btnTroGiup, "img/icon/icon_help.svg");
 					
 			btnDangXuat = new JButton("Đăng xuất");
-			btnDangXuat.setIcon(icon.taoIconTuFile("img/icon/icon_exit.svg"));
-			btnDangXuat.setBorderPainted(false);
-			btnDangXuat.setContentAreaFilled(false);
-			btnDangXuat.setForeground(Color.red);
-			btnDangXuat.setHorizontalAlignment(SwingConstants.LEFT); 
-			btnDangXuat.setIconTextGap(15); 
-			btnDangXuat.setBorder(BorderFactory.createEmptyBorder(5, 20, 5, 5));
+			taoNutMenu(btnDangXuat, "img/icon/icon_exit.svg");
 			
 			pnlTab.add(btnBanHang);
 			pnlTab.add(btnSanPham);
@@ -360,7 +291,7 @@ import entity.SanPham;
 			btnNhanVien.setMnemonic(KeyEvent.VK_N);
 			btnHoaDon.setMnemonic(KeyEvent.VK_H);
 			btnLichHen.setMnemonic(KeyEvent.VK_L);
-			btnThuCung.setMnemonic(KeyEvent.VK_P);
+			btnThuCung.setMnemonic(KeyEvent.VK_C);
 			btnDichVu.setMnemonic(KeyEvent.VK_D);
 			btnTroGiup.setMnemonic(KeyEvent.VK_G);
 			btnDangXuat.setMnemonic(KeyEvent.VK_X);
@@ -371,6 +302,7 @@ import entity.SanPham;
 			btnKhachHang.setToolTipText("Phím tắt: Alt + K");		
 			btnNhanVien.setToolTipText("Phím tắt: Alt + N");		
 			btnLichHen.setToolTipText("Phím tắt: Alt + L");		
+			btnThuCung.setToolTipText("Phím tắt: Alt + C");
 			btnDichVu.setToolTipText("Phím tắt: Alt + D");		
 			btnHoaDon.setToolTipText("Phím tắt: Alt + H");
 			btnTroGiup.setToolTipText("Phím tắt: Alt + G");
@@ -433,8 +365,8 @@ import entity.SanPham;
 		}
 		
 		private void updateButtonColor(JButton clickedButton) {
-		    //Reset màu cho nút đã chọn trước đó 
-			
+		   
+			//Reset màu
 		    if (btnSelected != null) {
 		    	btnSelected.setContentAreaFilled(false);
 		    }
@@ -443,11 +375,9 @@ import entity.SanPham;
 		    clickedButton.setContentAreaFilled(true);
 		    clickedButton.setBackground(new Color(173, 255, 47)); 
 		    
-		    // Cập nhật nút hiện tại vào biến tạm
+		    // Cập nhật nút hiện tại để reset
 		    btnSelected = clickedButton;
 		    
-		    // Vẽ lại nút đang chọn
-		    clickedButton.repaint();
 			}
 		
 		@Override
@@ -514,9 +444,12 @@ import entity.SanPham;
 		        xoaNut(btnLichHen, lichHen_UI);
 		        xoaNut(btnDichVu, dichVu_UI);
 		        xoaNut(btnNhanVien, nhanVien_UI);
+		        xoaNut(btnThuCung, thuCung_UI);
 		    } else if (vaiTro == VaiTroTK.CHAM_SOC) {
 		        xoaNut(btnBanHang, banHang_UI);
 		        xoaNut(btnNhanVien, nhanVien_UI);
+		        xoaNut(btnSanPham, sanPham_UI);
+		        xoaNut(btnHoaDon, hoaDon_UI);
 		    }
 		    
 		    pnlTab.remove(btnTroGiup);
@@ -542,6 +475,24 @@ import entity.SanPham;
 		private void xoaNut(JButton btn, JPanel panel) {
 		    pnlTab.remove(btn);
 		    pnlRight.remove(panel);
+		}
+		private void taoNutMenu(JButton button, String iconPath) {
+
+		  
+		    button.setIcon(icon.taoIconTuFile(iconPath));
+
+		 
+		    button.setBorderPainted(false);
+		    button.setFocusPainted(false);
+		    button.setContentAreaFilled(false);
+		    button.setOpaque(false);
+		    button.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+		 
+		    button.setHorizontalAlignment(SwingConstants.LEFT);
+		    button.setIconTextGap(15);
+
+		  
+		    button.setBorder(BorderFactory.createEmptyBorder(5, 20, 5, 5));
 		}
 		
 		private void kiemTraHangSapHet() {

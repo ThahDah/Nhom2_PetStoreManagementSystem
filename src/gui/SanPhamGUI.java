@@ -43,6 +43,8 @@ import java.util.regex.Pattern;
 import javax.swing.JOptionPane;
 import common.Config;
 import java.awt.Component;
+import java.awt.Cursor;
+
 import javax.swing.table.TableCellRenderer;
 
 public class SanPhamGUI extends JPanel implements ActionListener, MouseListener,KeyListener{
@@ -123,10 +125,15 @@ public class SanPhamGUI extends JPanel implements ActionListener, MouseListener,
         JPanel pnlButton = new JPanel(new FlowLayout(FlowLayout.CENTER, 15, 5));
 
         btnTaoMa = new JButton("Tạo mã");
+        btnTaoMa.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         btnLuu = new JButton("Lưu");
+        btnLuu.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         btnSua = new JButton("Sửa");
+        btnSua.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         btnXoa = new JButton("Xóa");
+        btnXoa.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         btnLamMoi = new JButton("Làm mới");
+        btnLamMoi.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         
         pnlButton.add(btnTaoMa);
         pnlButton.add(btnLuu);

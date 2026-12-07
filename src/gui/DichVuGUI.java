@@ -2,6 +2,7 @@ package gui;
 
 import java.awt.BorderLayout;
 import java.awt.Color;
+import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.event.ActionEvent;
@@ -134,26 +135,31 @@ public class DichVuGUI extends JPanel implements ActionListener, MouseListener {
 		int btnWidth = 100;
 		int btnHeight = 25;
 		btnTaoMa = new JButton("Tạo mã");
+		btnTaoMa.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
 		btnTaoMa.setPreferredSize(new Dimension(btnWidth, btnHeight));
 		pnlFormButtons.add(btnTaoMa);
 		pnlFormButtons.add(Box.createHorizontalStrut(15));
 
 		btnLuu = new JButton("Lưu");
+		btnLuu.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
 		btnLuu.setPreferredSize(new Dimension(btnWidth, btnHeight));
 		pnlFormButtons.add(btnLuu);
 		pnlFormButtons.add(Box.createHorizontalStrut(15));
 
 		btnSua = new JButton("Sửa");
+		btnSua.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
 		btnSua.setPreferredSize(new Dimension(btnWidth, btnHeight));
 		pnlFormButtons.add(btnSua);
 		pnlFormButtons.add(Box.createHorizontalStrut(15));
 
 		btnXoa = new JButton("Xóa");
+		btnXoa.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
 		btnXoa.setPreferredSize(new Dimension(btnWidth, btnHeight));
 		pnlFormButtons.add(btnXoa);
 		pnlFormButtons.add(Box.createHorizontalStrut(15));
 
 		btnLamMoi = new JButton("Làm mới");
+		btnLamMoi.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
 		btnLamMoi.setPreferredSize(new Dimension(btnWidth, btnHeight));
 		pnlFormButtons.add(btnLamMoi);
 		pnlFormButtons.add(Box.createHorizontalGlue());
@@ -184,6 +190,7 @@ public class DichVuGUI extends JPanel implements ActionListener, MouseListener {
 		pnlSearch.add(Box.createHorizontalStrut(10));
 
 		btnTim = new JButton("Tìm");
+		btnTim.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
 		btnTim.setPreferredSize(new Dimension(btnWidth, btnHeight));
 		pnlSearch.add(btnTim);
 		pnlSearch.add(Box.createHorizontalGlue());

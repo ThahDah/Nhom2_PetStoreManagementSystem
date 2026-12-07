@@ -2,6 +2,7 @@ package gui;
 
 import java.awt.BorderLayout;
 import java.awt.Color;
+import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.GridBagConstraints;
@@ -141,8 +142,8 @@ public class BanHangGUI extends JPanel implements ChangeListener, ActionListener
  		   boxCustomer.setBorder(new EmptyBorder(2, 20, 0, 20));
  		   boxCustomer.setPreferredSize(new Dimension(380, 50));
  		   boxCustomer.putClientProperty("FlatLaf.style", "arc: 16");
- 		   boxCustomer.add(createInfoColumn("Khách hàng", lblName, DARK_TEXT));
- 		   boxCustomer.add(createInfoColumn("Điểm tích lũy", lblPoints, ORANGE));
+ 		   boxCustomer.add(taoCotThongTin("Khách hàng", lblName, DARK_TEXT));
+ 		   boxCustomer.add(taoCotThongTin("Điểm tích lũy", lblPoints, ORANGE));
 
  		   pnlCustomerBar.add(lblCustomerTitle, BorderLayout.WEST);
  		   pnlCustomerBar.add(pnlPhone, BorderLayout.CENTER);
@@ -169,20 +170,20 @@ public class BanHangGUI extends JPanel implements ChangeListener, ActionListener
 		   switchPane.getTitleAt(switchPane.getSelectedIndex());
 	   }
 	   
-	   private void resetCustomer(boolean xoaSDT) {
+	   private void datLaiKhachHang(boolean xoaSDT) {
 		   khachHienTai = null;
 		   lblName.setText("-");
 		   lblPoints.setText("-");
 		   if (xoaSDT) txtPhone.setText("");
-		   pnlProduct.updateProductCustomer();
-		   pnlService.updateServiceCustomer();
+		   pnlProduct.capNhatDiemKhachTabSanPham();
+		   pnlService.capNhatKhachHangDichVu();
 	   }
 	// load lại thông tin khách từ CSDL (để lấy điểm tích lũy mới), KHÔNG xóa khách
-	   private void loadCustomer() {
+	   private void loadKhachHang() {
 	       String sdt = txtPhone.getText().trim();
 	       KhachHang kh = sdt.isEmpty() ? null : kh_dao.timKiemKhachHangTheoSDT(sdt);
 	       if (kh == null) {          // không tìm lại được -> reset cho an toàn
-	           resetCustomer(true);
+	           datLaiKhachHang(true);
 	           return;
 	       }
 	       khachHienTai = kh;
@@ -192,23 +193,23 @@ public class BanHangGUI extends JPanel implements ChangeListener, ActionListener
 
 	   // Gọi sau khi thanh toán DỊCH VỤ thành công
 	   private void sauThanhToanDichVu() {
-	       if (pnlProduct.haveProduct()) {
-	           loadCustomer();
-	           pnlProduct.updateProductCustomer();   // chỉ cập nhật điểm, giữ nguyên danh sách sản phẩm
-	           pnlService.updateServiceCustomer();     // nạp lại lịch hẹn còn lại + điểm
+	       if (pnlProduct.coSanPham()) {
+	           loadKhachHang();
+	           pnlProduct.capNhatDiemKhachTabSanPham();   // chỉ cập nhật điểm, giữ nguyên danh sách sản phẩm
+	           pnlService.capNhatKhachHangDichVu();     // nạp lại lịch hẹn còn lại + điểm
 	       } else {
-	           resetCustomer(true);
+	           datLaiKhachHang(true);
 	       }
 	   }
 
 	  
 	   private void sauThanhToanSanPham() {
-	       if (pnlService.haveService()) {
-	           loadCustomer();
-	           pnlProduct.updateProductCustomer();
-	           pnlService.updateCustomerServicePoint();        // chỉ cập nhật điểm, giữ nguyên lịch hẹn đang chọn
+	       if (pnlService.coDichVu()) {
+	           loadKhachHang();
+	           pnlProduct.capNhatDiemKhachTabSanPham();
+	           pnlService.capNhatDiemKhachTabDichVu();        // chỉ cập nhật điểm, giữ nguyên lịch hẹn đang chọn
 	       } else {
-	           resetCustomer(true);
+	           datLaiKhachHang(true);
 	       }
 	   }
 	   @Override
@@ -222,15 +223,15 @@ public class BanHangGUI extends JPanel implements ChangeListener, ActionListener
 			   if (kh == null) {
 				   JOptionPane.showMessageDialog(this, "Không tìm thấy khách hàng!",
 						   "Lỗi", JOptionPane.ERROR_MESSAGE);
-				   resetCustomer(false);
+				   datLaiKhachHang(false);
 				   return;
 			   }
 
 			   khachHienTai = kh;
 			   lblName.setText(kh.getTenKH());
 			   lblPoints.setText(String.valueOf(kh.getDiemTichLuy()));
-			   pnlProduct.updateProductCustomer();
-			   pnlService.updateServiceCustomer();
+			   pnlProduct.capNhatDiemKhachTabSanPham();
+			   pnlService.capNhatKhachHangDichVu();
 		   }
 	   }
 	   
@@ -470,11 +471,11 @@ public class BanHangGUI extends JPanel implements ChangeListener, ActionListener
 	    		    lblDiscount.setFont(new Font("Segoe UI", Font.BOLD, 15));
 	    		    lblDiscount.setForeground(Color.GREEN);
 
-	    		    pnlProductSummary.add(createSummaryRow("Tổng số lượng", lblTotalQty));
+	    		    pnlProductSummary.add(taoDong("Tổng số lượng", lblTotalQty));
 	    		    pnlProductSummary.add(Box.createVerticalStrut(8));
-	    		    pnlProductSummary.add(createSummaryRow("Tạm tính", lblSubtotal));
+	    		    pnlProductSummary.add(taoDong("Tạm tính", lblSubtotal));
 	    		    pnlProductSummary.add(Box.createVerticalStrut(8));
-	    		    pnlProductSummary.add(createSummaryRow("Giảm giá", lblDiscount));
+	    		    pnlProductSummary.add(taoDong("Giảm giá", lblDiscount));
 	    		    pnlProductSummary.add(Box.createVerticalStrut(8));
 	    		    
 	    		    // --- Box điểm tích lũy của khách hàng ---
@@ -545,6 +546,7 @@ public class BanHangGUI extends JPanel implements ChangeListener, ActionListener
 	    		    btnConfirm.setFont(new Font("Segoe UI", Font.BOLD, 16));
 	    		    btnConfirm.setForeground(Color.WHITE);
 	    		    btnConfirm.setBackground(ORANGE);
+	    		    btnConfirm.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
 	    		    btnConfirm.setAlignmentX(CENTER_ALIGNMENT);
 	    		    btnConfirm.putClientProperty("FlatLaf.style", "arc: 16; borderWidth: 0");
 	    		    btnConfirm.setPreferredSize(new Dimension(100, 46));
@@ -554,6 +556,7 @@ public class BanHangGUI extends JPanel implements ChangeListener, ActionListener
 	    		    btnSaveProductInvoice.setIcon(icon.taoIconTuFile("img/icon/icon_save.svg", 30));
 	    		    btnSaveProductInvoice.setFont(new Font("Segoe UI", Font.BOLD, 16));
 	    		    btnSaveProductInvoice.setForeground(Color.WHITE);
+	    		    btnSaveProductInvoice.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
 	    		    btnSaveProductInvoice.setBackground(Color.BLUE);
 	    		    btnSaveProductInvoice.setAlignmentX(CENTER_ALIGNMENT);
 	    		    btnSaveProductInvoice.putClientProperty("FlatLaf.style", "arc: 16; borderWidth: 0");
@@ -586,21 +589,21 @@ public class BanHangGUI extends JPanel implements ChangeListener, ActionListener
 				Object o = e.getSource();
 				
 				if(o == chkUsePoints) {
-					recalcTotals();
+					capNhatLaiTongTien();
 				}
 				else if (o == txtFindProduct) {
-				    addProductByCode();
+				    themSanPhamTheoMa();
 				}
 				else if (o == btnConfirm) {
-				    createProductInvoice();
+				    taoHoaDonSanPham();
 				}
 				else if (o == btnSaveProductInvoice) {
-					saveProductInvoice();
+					luuHoaDonSanPham();
 				}
 			  }
 			  
 			  // --- Hàm thêm sản phẩm bằng mã vào danh sách sản phẩm ---
-			  private void addProductByCode() {
+			  private void themSanPhamTheoMa() {
 				    String ma = txtFindProduct.getText().trim().toUpperCase();
 				    if (ma.isEmpty()) return;
 
@@ -645,12 +648,12 @@ public class BanHangGUI extends JPanel implements ChangeListener, ActionListener
 				    txtFindProduct.requestFocusInWindow();
 				}
 
-			  void updateProductCustomer() {
+			  void capNhatDiemKhachTabSanPham() {
 					customerPoints = (khachHienTai == null) ? 0 : (long) khachHienTai.getDiemTichLuy();
 					lblPointsAvail.setText("Hiện có " + customerPoints + " điểm");
 					chkUsePoints.setSelected(false);
 					chkUsePoints.setEnabled(customerPoints > 0);
-					recalcTotals();
+					capNhatLaiTongTien();
 				}
 
 			  
@@ -719,9 +722,10 @@ public class BanHangGUI extends JPanel implements ChangeListener, ActionListener
 				        model.setValueAt(price * fixed, row, 7);
 				        return;
 				    }
-				    recalcTotals();
+				    capNhatLaiTongTien();
 			  }
 			// ===== CÔNG THỨC ĐỂ HIỂN THỊ  =====
+			  // Tạm tính
 			  private long getSubtotal() {
 			      long s = 0;
 			      for (int i = 0; i < model.getRowCount(); i++) {
@@ -730,7 +734,7 @@ public class BanHangGUI extends JPanel implements ChangeListener, ActionListener
 			      return s;
 			  }
 
-			  // Giảm giá từ điểm, tối đa bằng tạm tính
+			  // Giảm giá
 			  private long getDiscount(long tamTinh) {
 			      if (chkUsePoints.isSelected() && customerPoints > 0) {
 			          return Math.min(customerPoints * POINT_VALUE, tamTinh);
@@ -740,7 +744,7 @@ public class BanHangGUI extends JPanel implements ChangeListener, ActionListener
 
 
 			  // ===== CẬP NHẬT GIAO DIỆN =====
-			  private void recalcTotals() {
+			  private void capNhatLaiTongTien() {
 			      int totalQty = 0;
 			      for (int i = 0; i < model.getRowCount(); i++) {
 			          totalQty += Integer.parseInt(model.getValueAt(i, 4).toString());
@@ -756,13 +760,13 @@ public class BanHangGUI extends JPanel implements ChangeListener, ActionListener
 			      lblGrandTotal.setText(DinhDang.TIEN.format(subTotal - discount));
 			  }
 			  
-			  boolean haveProduct() {
+			  boolean coSanPham() {
 				    return model.getRowCount() > 0;
 				}
 
 
 			// Kiểm tra chung: có khách, có sản phẩm
-			  private boolean checkAvailable() {
+			  private boolean kiemTraHopLe() {
 			      if (khachHienTai == null) {
 			          JOptionPane.showMessageDialog(null,
 			                  "Vui lòng tìm và chọn khách hàng trước khi tạo hóa đơn!",
@@ -780,7 +784,7 @@ public class BanHangGUI extends JPanel implements ChangeListener, ActionListener
 			  }
 
 			  // Lấy danh sách chi tiết từ bảng
-			  private List<ChiTietHoaDon> getProductListDetail() {
+			  private List<ChiTietHoaDon> layDanhSachChiTiet() {
 			      List<ChiTietHoaDon> dsCT = new ArrayList<>();
 			      for (int i = 0; i < model.getRowCount(); i++) {
 			          SanPham sp = new SanPham();
@@ -793,8 +797,8 @@ public class BanHangGUI extends JPanel implements ChangeListener, ActionListener
 			  }
 
 			  // Ghi vào CSDL 
-			  private HoaDon writeProductInvoiceToDB(TrangThai trangThai, long giamGia) {
-				    List<ChiTietHoaDon> dsCT = getProductListDetail();
+			  private HoaDon ghiHoaDonSanPhamVaoCSDL(TrangThai trangThai, long giamGia) {
+				    List<ChiTietHoaDon> dsCT = layDanhSachChiTiet();
 				    HoaDon hd = new HoaDon(null, LocalDate.now(), giamGia,
 				            trangThai, null, khachHienTai, nhanVienDangNhap);
 				    hd.setDsChiTiet(dsCT);
@@ -811,8 +815,8 @@ public class BanHangGUI extends JPanel implements ChangeListener, ActionListener
 
 
 			  // ===== THANH TOÁN HÓA ĐƠN =====
-			  private void createProductInvoice() {
-				    if (!checkAvailable()) return;
+			  private void taoHoaDonSanPham() {
+				    if (!kiemTraHopLe()) return;
 				    
 				    List<String> dsMa = new ArrayList<>();
 				    for (int i = 0; i < model.getRowCount(); i++) {
@@ -820,7 +824,7 @@ public class BanHangGUI extends JPanel implements ChangeListener, ActionListener
 				    }
 				    
 				    long giamGia = getDiscount(getSubtotal());
-				    HoaDon hd = writeProductInvoiceToDB(TrangThai.CHUA_THANH_TOAN, giamGia);
+				    HoaDon hd = ghiHoaDonSanPhamVaoCSDL(TrangThai.CHUA_THANH_TOAN, giamGia);
 				    if (hd == null) return;
 
 				    ThanhToanGUI dlg = new ThanhToanGUI(SwingUtilities.getWindowAncestor(this), hd.getMaHD(), false);
@@ -830,13 +834,13 @@ public class BanHangGUI extends JPanel implements ChangeListener, ActionListener
 				        JOptionPane.showMessageDialog(this,
 				                "Hóa đơn " + hd.getMaHD() + " đã được lưu (chưa thanh toán).");
 				    }
-				    resetInvoice();
+				    datLaiHoaDon();
 				    canhBaoTonKho(dsMa);
 			}
 
 			  // ===== LƯU HÓA ĐƠN (chưa thanh toán, không cần tiền nhận) =====
-			  private void saveProductInvoice() {
-				    if (!checkAvailable()) return;
+			  private void luuHoaDonSanPham() {
+				    if (!kiemTraHopLe()) return;
 
 				    long tamTinh = getSubtotal();
 				    long giamGia = getDiscount(tamTinh);
@@ -847,13 +851,13 @@ public class BanHangGUI extends JPanel implements ChangeListener, ActionListener
 				            "Xác nhận", JOptionPane.YES_NO_OPTION);
 				    if (ok != JOptionPane.YES_OPTION) return;
 
-				    HoaDon hd = writeProductInvoiceToDB(TrangThai.CHUA_THANH_TOAN, giamGia);
+				    HoaDon hd = ghiHoaDonSanPhamVaoCSDL(TrangThai.CHUA_THANH_TOAN, giamGia);
 				    if (hd != null) {
 				        JOptionPane.showMessageDialog(this, "Lưu hóa đơn " + hd.getMaHD() + " thành công!");
-				        resetInvoice();
+				        datLaiHoaDon();
 				    }
 				}
-			  private void resetInvoice() {
+			  private void datLaiHoaDon() {
 				    model.setRowCount(0);
 				    txtFindProduct.setText("");
 				    sauThanhToanSanPham();
@@ -1101,11 +1105,11 @@ public class BanHangGUI extends JPanel implements ChangeListener, ActionListener
     		    }
     		    lblDiscountService.setForeground(new Color(0x16A34A));
 
-    		    pnlSummaryService.add(createSummaryRow("Số dịch vụ", lblTotalService));
+    		    pnlSummaryService.add(taoDong("Số dịch vụ", lblTotalService));
     		    pnlSummaryService.add(Box.createVerticalStrut(8));
-    		    pnlSummaryService.add(createSummaryRow("Tạm tính", lblSubtotalService));
+    		    pnlSummaryService.add(taoDong("Tạm tính", lblSubtotalService));
     		    pnlSummaryService.add(Box.createVerticalStrut(8));
-    		    pnlSummaryService.add(createSummaryRow("Giảm giá", lblDiscountService));
+    		    pnlSummaryService.add(taoDong("Giảm giá", lblDiscountService));
     		    pnlSummaryService.add(Box.createVerticalStrut(8));
 
     		    JPanel pnlPointService = new JPanel(new BorderLayout()) {
@@ -1170,6 +1174,7 @@ public class BanHangGUI extends JPanel implements ChangeListener, ActionListener
     		    btnConfirmService.setFont(new Font("Segoe UI", Font.BOLD, 16));
     		    btnConfirmService.setForeground(Color.WHITE);
     		    btnConfirmService.setBackground(ORANGE);
+    		    btnConfirmService.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
     		    btnConfirmService.setAlignmentX(CENTER_ALIGNMENT);
     		    btnConfirmService.putClientProperty("FlatLaf.style", "arc: 16; borderWidth: 0");
     		    btnConfirmService.setPreferredSize(new Dimension(100, 46));
@@ -1180,6 +1185,7 @@ public class BanHangGUI extends JPanel implements ChangeListener, ActionListener
     		    btnSaveServiceInvoice.setFont(new Font("Segoe UI", Font.BOLD, 16));
     		    btnSaveServiceInvoice.setForeground(Color.WHITE);
     		    btnSaveServiceInvoice.setBackground(Color.BLUE);
+    		    btnConfirmService.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
     		    btnSaveServiceInvoice.setAlignmentX(CENTER_ALIGNMENT);
     		    btnSaveServiceInvoice.putClientProperty("FlatLaf.style", "arc: 16; borderWidth: 0");
     		    btnSaveServiceInvoice.setPreferredSize(new Dimension(100,46));
@@ -1211,7 +1217,7 @@ public class BanHangGUI extends JPanel implements ChangeListener, ActionListener
     		                    "Bỏ dịch vụ này khỏi hóa đơn?", "Xác nhận", JOptionPane.YES_NO_OPTION);
     		            if (ok != JOptionPane.YES_OPTION) return;
     		            dsChiTietHienTai.remove(row);
-    		            loadDataIntoServiceTable();
+    		            napBangDichVu();
     		        }
     		    });
     	 
@@ -1220,14 +1226,14 @@ public class BanHangGUI extends JPanel implements ChangeListener, ActionListener
     	  public void actionPerformed(ActionEvent e) {
     	      Object o = e.getSource();
     	      if (o == chkUsePointsService) {
-    	          recalcTotalsService();
+    	          capNhatTongTienDichVu();
     	      }else if (o == btnConfirmService) {
-    	    	    createServiceInvoice();
+    	    	    taoHoaDonDichVu();
     	      }else if(o == btnSaveServiceInvoice) {
-    	    	   saveServiceInvoice();
+    	    	   luuHoaDonDichVu();
     	      }
     	  }
-    	  void updateServiceCustomer() {
+    	  void capNhatKhachHangDichVu() {
     			// xóa dữ liệu của khách cũ
     			dsTheoLichHen.clear();
     			modelAppointmentService.setRowCount(0);
@@ -1261,7 +1267,7 @@ public class BanHangGUI extends JPanel implements ChangeListener, ActionListener
     					JOptionPane.showMessageDialog(this, "Lỗi tải lịch hẹn: " + ex.getMessage(),
     							"Lỗi", JOptionPane.ERROR_MESSAGE);
     				}
-    				loadDataIntoAppointmentTable();
+    				napBangLichHen();
     				if (dsTheoLichHen.isEmpty()) {
     					// không dùng popup vì khách có thể đang ở tab Sản phẩm
     					lblServiceSub.setText("Khách hàng này chưa có lịch hẹn đang chờ");
@@ -1270,7 +1276,7 @@ public class BanHangGUI extends JPanel implements ChangeListener, ActionListener
     					return;   // valueChanged đã nạp bảng dịch vụ và tính tiền
     				}
     			}
-    			loadDataIntoServiceTable();
+    			napBangDichVu();
     		}
     	 
 		  // Chọn dòng lịch hẹn -> nạp dịch vụ của lịch hẹn đó
@@ -1283,7 +1289,7 @@ public class BanHangGUI extends JPanel implements ChangeListener, ActionListener
     	          dsChiTietHienTai = new ArrayList<>();
     	          lblServiceTitle.setText("Dịch vụ của lịch hẹn");
     	          lblServiceSub.setText("Chọn một lịch hẹn ở trên để xem dịch vụ");
-    	          loadDataIntoServiceTable();
+    	          napBangDichVu();
     	          return;
     	      }
     	      String maLH = modelAppointmentService.getValueAt(row, 0).toString();
@@ -1292,12 +1298,12 @@ public class BanHangGUI extends JPanel implements ChangeListener, ActionListener
     	      dsChiTietHienTai = ds == null ? new ArrayList<>() : new ArrayList<>(ds);   // bản sao để xóa dòng không ảnh hưởng gốc
     	      lblServiceTitle.setText("Dịch vụ của lịch hẹn " + maLH);
     	      lblServiceSub.setText("Thú cưng: " + tenThuCungCuaLich(dsChiTietHienTai));
-    	      loadDataIntoServiceTable();
+    	      napBangDichVu();
     	  }
 
     	
 
-    	  private void loadDataIntoAppointmentTable() {
+    	  private void napBangLichHen() {
     	      modelAppointmentService.setRowCount(0);
     	      for (Map.Entry<String, List<ChiTietLichHen>> en : dsTheoLichHen.entrySet()) {
     	          List<ChiTietLichHen> ds = en.getValue();
@@ -1336,7 +1342,7 @@ public class BanHangGUI extends JPanel implements ChangeListener, ActionListener
     	      return String.join(", ", ten);
     	  }
 
-    	  private void loadDataIntoServiceTable() {
+    	  private void napBangDichVu() {
     	      modelService.setRowCount(0);
     	      for (ChiTietLichHen ct : dsChiTietHienTai) {
     	          modelService.addRow(new Object[]{
@@ -1347,30 +1353,30 @@ public class BanHangGUI extends JPanel implements ChangeListener, ActionListener
     	                  ""
     	          });
     	      }
-    	      recalcTotalsService();
+    	      capNhatTongTienDichVu();
     	  }
     	  
-    	  boolean haveService() {
+    	  boolean coDichVu() {
     		    return maLHDangChon != null && !dsChiTietHienTai.isEmpty();
     		}
 
     		
-    		void updateCustomerServicePoint() {
+    		void capNhatDiemKhachTabDichVu() {
     		    customerPointsService = (khachHienTai == null) ? 0 : (long) khachHienTai.getDiemTichLuy();
     		    lblPointsAvailService.setText("Hiện có " + customerPointsService + " điểm");
     		    chkUsePointsService.setSelected(false);
     		    chkUsePointsService.setEnabled(customerPointsService > 0);
-    		    recalcTotalsService();
+    		    capNhatTongTienDichVu();
     		}
 
     	  // ===== TÍNH TIỀN =====
-    	  private long caculateSubTotalService() {
+    	  private long getTamTinhDichVu() {
     	      long s = 0;
     	      for (ChiTietLichHen ct : dsChiTietHienTai) s += Math.round(ct.getDonGia());
     	      return s;
     	  }
 
-    	  private long caculateDiscountService(long tamTinh) {
+    	  private long getGiamGiaDichVu(long tamTinh) {
     	      if (chkUsePointsService.isSelected() && customerPointsService > 0) {
     	          return Math.min(customerPointsService * POINT_VALUE_SERVICE, tamTinh);
     	      }
@@ -1378,9 +1384,9 @@ public class BanHangGUI extends JPanel implements ChangeListener, ActionListener
     	  }
 
 
-    	  private void recalcTotalsService() {
-    	      long tamTinh = caculateSubTotalService();
-    	      discountService = caculateDiscountService(tamTinh);
+    	  private void capNhatTongTienDichVu() {
+    	      long tamTinh = getTamTinhDichVu();
+    	      discountService = getGiamGiaDichVu(tamTinh);
 
     	      lblTotalService.setText(String.valueOf(dsChiTietHienTai.size()));
     	      lblSubtotalService.setText(DinhDang.TIEN.format(tamTinh));
@@ -1390,7 +1396,7 @@ public class BanHangGUI extends JPanel implements ChangeListener, ActionListener
     	  }
 
     	
-    	  private boolean checkAvailableService() {
+    	  private boolean kiemTraHopLeDichVu() {
     		    if (khachHienTai == null) {
     		        JOptionPane.showMessageDialog(this, "Vui lòng tìm và chọn khách hàng!",
     		                "Lỗi", JOptionPane.ERROR_MESSAGE);
@@ -1406,7 +1412,7 @@ public class BanHangGUI extends JPanel implements ChangeListener, ActionListener
     		}
 
     		// Mỗi dịch vụ là một dòng chi tiết: số lượng 1, đơn giá đã gồm phụ phí
-    		private List<ChiTietHoaDon> getServiceListDetail() {
+    		private List<ChiTietHoaDon> layDanhSachChiTietDichVu() {
     		    List<ChiTietHoaDon> dsCT = new ArrayList<>();
     		    for (ChiTietLichHen ct : dsChiTietHienTai) {
     		        DichVu dv = new DichVu();
@@ -1421,8 +1427,8 @@ public class BanHangGUI extends JPanel implements ChangeListener, ActionListener
     		    return dsCT;
     		}
 
-    		private HoaDon writeServiceInvoiceToDB(TrangThai trangThai, long giamGia) {
-    		    List<ChiTietHoaDon> dsCT = getServiceListDetail();
+    		private HoaDon ghiHoaDonDichVuVaoCSDL(TrangThai trangThai, long giamGia) {
+    		    List<ChiTietHoaDon> dsCT = layDanhSachChiTietDichVu();
     		    HoaDon hd = new HoaDon(null, LocalDate.now(), giamGia,
     		            trangThai, null, khachHienTai, nhanVienDangNhap);
     		    hd.setDsChiTiet(dsCT);
@@ -1438,11 +1444,11 @@ public class BanHangGUI extends JPanel implements ChangeListener, ActionListener
     		}
 
     		// ===== THANH TOÁN HÓA ĐƠN =====
-    		private void createServiceInvoice() {
-    		    if (!checkAvailableService()) return;
+    		private void taoHoaDonDichVu() {
+    		    if (!kiemTraHopLeDichVu()) return;
 
-    		    long giamGia = caculateDiscountService(caculateSubTotalService());
-    		    HoaDon hd = writeServiceInvoiceToDB(TrangThai.CHUA_THANH_TOAN, giamGia);
+    		    long giamGia = getGiamGiaDichVu(getTamTinhDichVu());
+    		    HoaDon hd = ghiHoaDonDichVuVaoCSDL(TrangThai.CHUA_THANH_TOAN, giamGia);
     		    if (hd == null) return;
 
     		    ThanhToanGUI dlg = new ThanhToanGUI(
@@ -1453,15 +1459,15 @@ public class BanHangGUI extends JPanel implements ChangeListener, ActionListener
     		        JOptionPane.showMessageDialog(this,
     		                "Hóa đơn " + hd.getMaHD() + " đã được lưu (chưa thanh toán).");
     		    }
-    		    resetServiceInvoice();
+    		    datLaiHoaDonDichVu();
     		}
 
     		// ===== LƯU HÓA ĐƠN =====
-    		private void saveServiceInvoice() {
-    		    if (!checkAvailableService()) return;
+    		private void luuHoaDonDichVu() {
+    		    if (!kiemTraHopLeDichVu()) return;
 
-    		    long tamTinh = caculateSubTotalService();
-    		    long giamGia = caculateDiscountService(tamTinh);
+    		    long tamTinh = getTamTinhDichVu();
+    		    long giamGia = getGiamGiaDichVu(tamTinh);
     		    long phaiTra = tamTinh - giamGia;
 
     		    int ok = JOptionPane.showConfirmDialog(this,
@@ -1469,15 +1475,15 @@ public class BanHangGUI extends JPanel implements ChangeListener, ActionListener
     		            "Xác nhận", JOptionPane.YES_NO_OPTION);
     		    if (ok != JOptionPane.YES_OPTION) return;
 
-    		    HoaDon hd = writeServiceInvoiceToDB(TrangThai.CHUA_THANH_TOAN, giamGia);
+    		    HoaDon hd = ghiHoaDonDichVuVaoCSDL(TrangThai.CHUA_THANH_TOAN, giamGia);
     		    if (hd != null) {
     		        JOptionPane.showMessageDialog(this, "Lưu hóa đơn " + hd.getMaHD() + " thành công!");
-    		        resetServiceInvoice();
+    		        datLaiHoaDonDichVu();
     		    }
     		}
     	 
 
-    		private void resetServiceInvoice() {
+    		private void datLaiHoaDonDichVu() {
     		    sauThanhToanDichVu();
     		    txtPhone.requestFocusInWindow();
     		}
@@ -1485,7 +1491,7 @@ public class BanHangGUI extends JPanel implements ChangeListener, ActionListener
       
       // ==== CÁC HÀM DÙNG CHUNG TRONG BANHANGGUI ====
       // --- Tạo nhanh các hàng chi tiết thanh toán ---
-	  private JPanel createSummaryRow(String caption, JLabel value) {
+	  private JPanel taoDong(String caption, JLabel value) {
 		    JPanel row = new JPanel() {
 		        @Override
 		        public Dimension getMaximumSize() {
@@ -1509,8 +1515,8 @@ public class BanHangGUI extends JPanel implements ChangeListener, ActionListener
 		   
 		}
 	  	
-		  // --- Tạo nhanh các thông tin khách hàng ---
-		  private JPanel createInfoColumn(String caption, JLabel value, Color valueColor) {
+		  // --- Tạo nhanh các thông tin ---
+		  private JPanel taoCotThongTin(String caption, JLabel value, Color valueColor) {
 	          JPanel col = new JPanel();
 	          col.setOpaque(false);
 	          col.setLayout(new BoxLayout(col, BoxLayout.Y_AXIS));
