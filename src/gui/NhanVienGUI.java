@@ -14,8 +14,10 @@ import java.awt.event.MouseEvent;
 import java.awt.event.MouseListener;
 import java.io.File;
 import java.io.IOException;
+import java.net.URL;
 import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
+import java.sql.SQLException;
 import java.sql.Struct;
 import java.util.ArrayList;
 import java.awt.Graphics2D;
@@ -49,6 +51,7 @@ import javax.swing.table.DefaultTableModel;
 import javax.swing.table.TableRowSorter;
 
 import common.Config;
+import connectDB.ConnectDB;
 import dao.NhanVienDAO;
 import entity.NhanVien;
 import entity.TrangThai;
@@ -258,11 +261,13 @@ public class NhanVienGUI extends JPanel implements ActionListener, MouseListener
 		        label.setHorizontalAlignment(JLabel.CENTER);
 
 		        if (value != null && !value.toString().trim().isEmpty()) {
-		            File fileAnh = layFileAnh(value.toString());
-
-		            if (fileAnh != null) {
-		                String key = fileAnh.getAbsolutePath();
-		                ImageIcon icon = iconCache.computeIfAbsent(key, k -> taoIconSacNet(fileAnh, 50, 50));
+		            String key = value.toString();
+		            ImageIcon icon = iconCache.get(key);
+		            if (icon == null) {
+		                icon = taoIconSacNet(docAnh(key), 50, 50);
+		                if (icon != null) iconCache.put(key, icon);
+		            }
+		            if (icon != null) {
 		                label.setIcon(icon);
 		            } else {
 		                label.setIcon(null);
@@ -287,10 +292,10 @@ public class NhanVienGUI extends JPanel implements ActionListener, MouseListener
 
         // ket noi csdl
         try {
-            connectDB.ConnectDB.getInstance().connect();
+            ConnectDB.getInstance().connect();
             System.out.println("Kết nối cơ sở dữ liệu thành công!");
             DocDuLieuVaoTable();
-        } catch (java.sql.SQLException e) {
+        } catch (SQLException e) {
             e.printStackTrace();
             JOptionPane.showMessageDialog(this, "Không thể kết nối tới Cơ sở dữ liệu!\n" + e.getMessage());
         }
@@ -598,86 +603,128 @@ public class NhanVienGUI extends JPanel implements ActionListener, MouseListener
 		}
 	}
 	
+//	private File getThuMucAnh() {
+//	    File base;
+//	    try {
+//	        base = new File(NhanVienGUI.class.getProtectionDomain()
+//	                .getCodeSource().getLocation().toURI());
+//	        // Nếu chạy từ JAR thì base là file .jar -> lấy thư mục cha
+//	        // Nếu chạy từ IDE thì base là thư mục bin/classes -> lấy thư mục project
+//	        base = base.isFile() ? base.getParentFile() : new File(System.getProperty("user.dir"));
+//	    } catch (Exception e) {
+//	        base = new File(System.getProperty("user.dir"));
+//	    }
+//	    File dir = new File(base, Config.THU_MUC_ANH);
+//	    if (!dir.exists()) dir.mkdirs();
+//	    return dir;
+//	}
 	private File getThuMucAnh() {
-	    File base;
-	    try {
-	        base = new File(NhanVienGUI.class.getProtectionDomain()
-	                .getCodeSource().getLocation().toURI());
-	        // Nếu chạy từ JAR thì base là file .jar -> lấy thư mục cha
-	        // Nếu chạy từ IDE thì base là thư mục bin/classes -> lấy thư mục project
-	        base = base.isFile() ? base.getParentFile() : new File(System.getProperty("user.dir"));
-	    } catch (Exception e) {
-	        base = new File(System.getProperty("user.dir"));
-	    }
-	    File dir = new File(base, Config.THU_MUC_ANH);
+	    File dir = new File(System.getProperty("user.home"), "PetShopLAND/" + Config.THU_MUC_ANH);
 	    if (!dir.exists()) dir.mkdirs();
 	    return dir;
 	}
 	
 //	private File layFileAnh(String path) {
 //	    if (path == null || path.trim().isEmpty()) return null;
-//	    path = path.trim();
-//	    
-//	    if (path.startsWith("/") || path.startsWith("\\")) {
-//	        path = path.substring(1);
-//	    }
-//	    
-//	    File file = new File(path);
-//	    if (file.exists()) return file;
+//	    path = path.trim().replace("\\", "/");
+//	    if (path.startsWith("/")) path = path.substring(1);
 //
-//	    File fileTrongThuMuc = new File("img/img_employees/" + path);
-//	    if (fileTrongThuMuc.exists()) return fileTrongThuMuc;
+//	    // Chỉ lấy tên file, vì DB lưu "img/img_employees/abc.jpg"
+//	    String tenFile = path.substring(path.lastIndexOf('/') + 1);
 //
-//	    System.out.println("Không tìm thấy ảnh tại: " + file.getAbsolutePath());
+//	    File f = new File(getThuMucAnh(), tenFile);
+//	    if (f.exists()) return f;
+//
+//	    System.out.println("Không tìm thấy ảnh tại: " + f.getAbsolutePath());
 //	    return null;
 //	}
-	private File layFileAnh(String path) {
-	    if (path == null || path.trim().isEmpty()) return null;
-	    path = path.trim().replace("\\", "/");
-	    if (path.startsWith("/")) path = path.substring(1);
+	
+	
+	
 
-	    // Chỉ lấy tên file, vì DB lưu "img/img_employees/abc.jpg"
+	private BufferedImage docAnh(String path) {
+	    if (path == null || path.trim().isEmpty()) return null;
+
+	    path = path.trim().replace("\\", "/");
 	    String tenFile = path.substring(path.lastIndexOf('/') + 1);
 
-	    File f = new File(getThuMucAnh(), tenFile);
-	    if (f.exists()) return f;
+	    try {
+	        // Ưu tiên lấy trong JAR / classpath
+	        URL url = NhanVienGUI.class.getResource(Config.RESOURCE_DIR + tenFile);
+	        if (url != null) {
+	            return ImageIO.read(url);
+	        }
 
-	    System.out.println("Không tìm thấy ảnh tại: " + f.getAbsolutePath());
+	        //Không có trong JAR thì tìm ngoài đĩa 
+	        File f = new File(getThuMucAnh(), tenFile);
+	        if (f.exists()) {
+	            return ImageIO.read(f);
+	        }
+	    } catch (IOException e) {
+	        e.printStackTrace();
+	    }
+
+	    System.out.println("Không tìm thấy ảnh: " + tenFile);
 	    return null;
 	}
 	
+//	private void hienThiAnh(String path) {
+//		File fileAnh = layFileAnh(path);
+//	    if (fileAnh != null) {
+//	        ImageIcon icon = new ImageIcon(fileAnh.getAbsolutePath());
+//	        Image scaledImg = icon.getImage().getScaledInstance(150, 200, Image.SCALE_SMOOTH);
+//	        lblAvatar.setIcon(new ImageIcon(scaledImg));
+//	    } else {
+//	        lblAvatar.setIcon(null);
+//	    }
+//	}
 	private void hienThiAnh(String path) {
-		File fileAnh = layFileAnh(path);
-	    if (fileAnh != null) {
-	        ImageIcon icon = new ImageIcon(fileAnh.getAbsolutePath());
-	        Image scaledImg = icon.getImage().getScaledInstance(150, 200, Image.SCALE_SMOOTH);
-	        lblAvatar.setIcon(new ImageIcon(scaledImg));
+	    BufferedImage img = docAnh(path);
+	    if (img != null) {
+	        lblAvatar.setIcon(new ImageIcon(img.getScaledInstance(150, 200, Image.SCALE_SMOOTH)));
 	    } else {
 	        lblAvatar.setIcon(null);
 	    }
 	}
+
 	
-	private ImageIcon taoIconSacNet(File fileAnh, int maxW, int maxH) {
-	    try {
-	        BufferedImage original = ImageIO.read(fileAnh);
-	        if (original == null) return null;
+//	private ImageIcon taoIconSacNet(File fileAnh, int maxW, int maxH) {
+//	    try {
+//	        BufferedImage original = ImageIO.read(fileAnh);
+//	        if (original == null) return null;
+//
+//	        double scale = Math.min((double) maxW / original.getWidth(), (double) maxH / original.getHeight());
+//	        int newW = (int) (original.getWidth() * scale);
+//	        int newH = (int) (original.getHeight() * scale);
+//
+//	        BufferedImage resized = new BufferedImage(newW, newH, BufferedImage.TYPE_INT_ARGB);
+//	        Graphics2D g2d = resized.createGraphics();
+//	        g2d.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC);
+//	        g2d.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY);
+//	        g2d.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+//	        g2d.drawImage(original, 0, 0, newW, newH, null);
+//	        g2d.dispose();
+//
+//	        return new ImageIcon(resized);
+//	    } catch (Exception e) {
+//	        return null;
+//	    }
+//	}
+	private ImageIcon taoIconSacNet(BufferedImage original, int maxW, int maxH) {
+	    if (original == null) return null;
 
-	        double scale = Math.min((double) maxW / original.getWidth(), (double) maxH / original.getHeight());
-	        int newW = (int) (original.getWidth() * scale);
-	        int newH = (int) (original.getHeight() * scale);
+	    double scale = Math.min((double) maxW / original.getWidth(), (double) maxH / original.getHeight());
+	    int newW = (int) (original.getWidth() * scale);
+	    int newH = (int) (original.getHeight() * scale);
 
-	        BufferedImage resized = new BufferedImage(newW, newH, BufferedImage.TYPE_INT_ARGB);
-	        Graphics2D g2d = resized.createGraphics();
-	        g2d.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC);
-	        g2d.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY);
-	        g2d.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-	        g2d.drawImage(original, 0, 0, newW, newH, null);
-	        g2d.dispose();
-
-	        return new ImageIcon(resized);
-	    } catch (Exception e) {
-	        return null;
-	    }
+	    BufferedImage resized = new BufferedImage(newW, newH, BufferedImage.TYPE_INT_ARGB);
+	    Graphics2D g2d = resized.createGraphics();
+	    g2d.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC);
+	    g2d.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY);
+	    g2d.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+	    g2d.drawImage(original, 0, 0, newW, newH, null);
+	    g2d.dispose();
+	    return new ImageIcon(resized);
 	}
 
 	@Override

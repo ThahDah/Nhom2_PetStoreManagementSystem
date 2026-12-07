@@ -219,6 +219,7 @@ import entity.SanPham;
 					
 			btnDangXuat = new JButton("Đăng xuất");
 			taoNutMenu(btnDangXuat, "img/icon/icon_exit.svg");
+			btnDangXuat.setForeground(Color.red);
 			
 			pnlTab.add(btnBanHang);
 			pnlTab.add(btnSanPham);

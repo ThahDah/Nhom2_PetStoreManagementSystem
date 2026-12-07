@@ -12,6 +12,7 @@ import java.awt.RenderingHints;
 import java.awt.geom.Ellipse2D;
 import java.awt.image.BufferedImage;
 import java.io.File;
+import java.net.URL;
 
 import javax.imageio.ImageIO;
 import javax.swing.BorderFactory;
@@ -21,6 +22,7 @@ import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 
+import common.Config;
 import entity.NhanVien;
 
 /**
@@ -78,23 +80,30 @@ public class PanelNhanVienInfo extends JPanel {
         repaint();
     }
 
-    // Thử đọc ảnh theo đường dẫn gốc, nếu không có thì thử trong thư mục ảnh nhân viên
+    // 
     private BufferedImage loadAnh(String path) {
         if (path == null || path.trim().isEmpty()) return null;
-        String[] ungVien = { path, THU_MUC_ANH + path };
-        for (String p : ungVien) {
-            try {
-                File f = new File(p);
-                if (f.exists()) return ImageIO.read(f);
-            } catch (Exception ignored) {
-            }
+
+        path = path.trim().replace("\\", "/");
+        String tenFile = path.substring(path.lastIndexOf('/') + 1);
+
+        try {
+            //Trong JAR
+            URL url = PanelNhanVienInfo.class.getResource(Config.RESOURCE_DIR + tenFile);
+            if (url != null) return ImageIO.read(url);
+
+            // Ngoài đĩa: ảnh mới chọn, cùng thư mục với NhanVienGUI.getThuMucAnh()
+            File f = new File(System.getProperty("user.home"),
+                    "PetShopLAND/" + Config.THU_MUC_ANH + "/" + tenFile);
+            if (f.exists()) return ImageIO.read(f);
+        } catch (Exception ignored) {
         }
         return null;
     }
 
-    // ====================================================================
-    // Avatar hình tròn. Không có ảnh thì vẽ chữ cái đầu của tên.
-    // ====================================================================
+   
+    // ---- Avatar hình tròn. Không có ảnh thì vẽ chữ cái đầu của tên. ----
+   
     private static class AvatarCircle extends JComponent {
         private final int size;
         private BufferedImage img;
