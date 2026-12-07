@@ -19,8 +19,8 @@ public class ThuCungDAO {
 
 	public List<ThuCung> timTheoChuSoHuu(KhachHang khachHang) throws SQLException {
 		List<ThuCung> dsThuCung = new ArrayList<>();
-		String sql = "SELECT maThuCung, tenThuCung, loai, canNang, ghiChu, doHungDu "
-				+ "FROM ThuCung WHERE maKH = ? ORDER BY tenThuCung";
+		String sql = "SELECT maThuCung, tenThuCung, loai, canNang, ghiChu, trangThaiThuCung, doHungDu "
+		           + "FROM ThuCung WHERE maKH = ? ORDER BY tenThuCung";
 		Connection con = ConnectDB.getConnection();
 		try (PreparedStatement stm = con.prepareStatement(sql)) {
 			stm.setString(1, khachHang.getMaKH());
@@ -57,6 +57,7 @@ public class ThuCungDAO {
 //				rs.getDouble("canNang"), 
 				docCanNang(rs),
 				rs.getString("ghiChu"),
+				TrangThai.valueOf(rs.getString("trangThaiThuCung")),
 				DoHungDu.valueOf(rs.getString("doHungDu")),
 				chuSoHuu);
 	}
@@ -88,8 +89,8 @@ public class ThuCungDAO {
 	            double canNang = docCanNang(rs);
 	            String ghiChu = rs.getString("ghiChu");
 	            
-//	            String trangThaiTCStr = rs.getString("trangThaiThuCung");
-//	            TrangThai trangThai = TrangThai.valueOf(trangThaiTCStr.trim());
+	            String trangThaiTCStr = rs.getString("trangThaiThuCung");
+	            TrangThai trangThai = TrangThai.valueOf(trangThaiTCStr.trim());
 	            
 	            String doHungDuStr = rs.getString("doHungDu");
 	            DoHungDu doHungDu = DoHungDu.valueOf(doHungDuStr.trim());
@@ -99,7 +100,7 @@ public class ThuCungDAO {
 	            
 	            // Khởi tạo đối tượng KhachHang và ThuCung giống như hàm getTableThuCung()
 	            KhachHang khachHang = new KhachHang(maKH, tenKH);
-	            ThuCung tc = new ThuCung(ma, ten, loai, canNang, ghiChu, doHungDu, khachHang);
+	            ThuCung tc = new ThuCung(ma, ten, loai, canNang, ghiChu, trangThai, doHungDu, khachHang);
 	            
 	            dsTC.add(tc);
 	        }
@@ -132,8 +133,8 @@ public class ThuCungDAO {
 	            double canNang = docCanNang(rs);
 	            String ghiChu = rs.getString("ghiChu");
 	            
-//	            String trangThaiTCStr = rs.getString("trangThaiThuCung");
-//	            TrangThai trangThai = TrangThai.valueOf(trangThaiTCStr.trim());
+	            String trangThaiTCStr = rs.getString("trangThaiThuCung");
+	            TrangThai trangThai = TrangThai.valueOf(trangThaiTCStr.trim());
 	            
 	            String doHungDuStr = rs.getString("doHungDu");
 	            DoHungDu doHungDu = DoHungDu.valueOf(doHungDuStr.trim());
@@ -143,7 +144,7 @@ public class ThuCungDAO {
 	            
 	            KhachHang khachHang = new KhachHang(maKH, tenKH);
 
-	            ThuCung tc = new ThuCung(ma, ten, loai, canNang, ghiChu, doHungDu, khachHang);
+	            ThuCung tc = new ThuCung(ma, ten, loai, canNang, ghiChu, trangThai, doHungDu, khachHang);
 	            
 				dsTC.add(tc);
 			}
@@ -159,7 +160,7 @@ public class ThuCungDAO {
 	    PreparedStatement stmt = null;
 	    int n = 0;
 	    try {
-	        String sql = "INSERT INTO ThuCung VALUES(?, ?, ?, ?, ?, ?, ?)";
+	        String sql = "INSERT INTO ThuCung VALUES(?, ?, ?, ?, ?, ?, ?, ?)";
 	        stmt = con.prepareStatement(sql);
 	        
 	        stmt.setString(1, tc.getMaThuCung());
@@ -167,8 +168,9 @@ public class ThuCungDAO {
 	        stmt.setString(3, tc.getLoai().name());
 	        stmt.setDouble(4, tc.getCanNang()); // double
 	        stmt.setString(5, tc.getGhiChu());
-	        stmt.setString(6, tc.getDoHungDu().name());
-	        stmt.setString(7, tc.getChuSoHuu().getMaKH());
+	        stmt.setString(6, tc.getTrangThaiTC().name());
+	        stmt.setString(7, tc.getDoHungDu().name());
+	        stmt.setString(8, tc.getChuSoHuu().getMaKH());
 	        
 	        n = stmt.executeUpdate();
 	    } catch (SQLException e) {
@@ -226,8 +228,8 @@ public class ThuCungDAO {
 	            double canNang = docCanNang(rs);
 	            String ghiChu = rs.getString("ghiChu");
 	            
-//	            String trangThaiTCStr = rs.getString("trangThaiThuCung");
-//	            TrangThai trangThai = TrangThai.valueOf(trangThaiTCStr.trim());
+	            String trangThaiTCStr = rs.getString("trangThaiThuCung");
+	            TrangThai trangThai = TrangThai.valueOf(trangThaiTCStr.trim());
 	            
 	            String doHungDuStr = rs.getString("doHungDu");
 	            DoHungDu doHungDu = DoHungDu.valueOf(doHungDuStr.trim());
@@ -237,7 +239,7 @@ public class ThuCungDAO {
 	            
 	            KhachHang khachHang = new KhachHang(maKH, tenKH);
 
-	            ThuCung tc = new ThuCung(ma, ten, loai, canNang, ghiChu, doHungDu, khachHang);
+	            ThuCung tc = new ThuCung(ma, ten, loai, canNang, ghiChu, trangThai, doHungDu, khachHang);
 	            return tc;
 				
 			}

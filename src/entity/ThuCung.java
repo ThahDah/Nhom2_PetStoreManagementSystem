@@ -8,7 +8,7 @@ public class ThuCung {
 	private Loai loai;
 	private double canNang;
 	private String ghiChu;
-//	private TrangThai trangThaiThuCung;
+	private TrangThai trangThaiThuCung;
 	private DoHungDu doHungDu ;
 	private KhachHang chuSoHuu;
 	
@@ -17,7 +17,7 @@ public class ThuCung {
 	}
 
 
-	public ThuCung(String maThuCung, String tenThuCung, Loai loai, double canNang, String ghiChu,
+	public ThuCung(String maThuCung, String tenThuCung, Loai loai, double canNang, String ghiChu, TrangThai trangThaiThuCung,
 			 DoHungDu doHungDu, KhachHang chuSoHuu) {
 		super();
 		this.maThuCung = maThuCung;
@@ -25,7 +25,7 @@ public class ThuCung {
 		this.loai = loai;
 		this.canNang = canNang;
 		this.ghiChu = ghiChu;
-//		this.trangThaiThuCung = trangThaiThuCung;
+		this.trangThaiThuCung = trangThaiThuCung;
 		this.doHungDu = doHungDu;
 		this.chuSoHuu = chuSoHuu;
 	}
@@ -101,6 +101,15 @@ public class ThuCung {
 		this.doHungDu = doHungDu;
 	}
 
+	public TrangThai getTrangThaiTC() {
+		return trangThaiThuCung;
+	}
+
+
+
+	public void setTrangThaiTC(TrangThai trangThai) {
+		this.trangThaiThuCung = trangThai;
+	}
 
 
 	public KhachHang getChuSoHuu() {

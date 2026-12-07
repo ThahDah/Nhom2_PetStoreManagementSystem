@@ -145,19 +145,19 @@ public class ThuCungGUI extends JPanel implements ActionListener, MouseListener 
         b.add(b5);
         b.add(Box.createVerticalStrut(20));
 
-//        JLabel lblTrangThai = new JLabel("Trạng thái:");
-//        lblTrangThai.setPreferredSize(maTC.getPreferredSize());
-//        entity.TrangThai[] trangThaiThuCung = {
-//        	    entity.TrangThai.BINH_THUONG,
-//        	    entity.TrangThai.DANG_CHAM_SOC,
-//        	    entity.TrangThai.HOAN_THANH
-//        	};
+        JLabel lblTrangThai = new JLabel("Trạng thái:");
+        lblTrangThai.setPreferredSize(maTC.getPreferredSize());
+        entity.TrangThai[] trangThaiThuCung = {
+        	    entity.TrangThai.BINH_THUONG,
+        	    entity.TrangThai.DANG_CHAM_SOC,
+        	    entity.TrangThai.HOAN_THANH
+        	};
 
-//        	trangThai = new JComboBox<entity.TrangThai>(trangThaiThuCung);
-//        b6.add(lblTrangThai);
-//        b6.add(trangThai);
-//        b.add(b6);
-//        b.add(Box.createVerticalStrut(20));
+        	trangThai = new JComboBox<entity.TrangThai>(trangThaiThuCung);
+        b6.add(lblTrangThai);
+        b6.add(trangThai);
+        b.add(b6);
+        b.add(Box.createVerticalStrut(20));
 
         JLabel lblDoHD = new JLabel("Độ hung dữ:");
         lblDoHD.setPreferredSize(maTC.getPreferredSize());
@@ -241,7 +241,7 @@ public class ThuCungGUI extends JPanel implements ActionListener, MouseListener 
   		
   		JPanel dsKH=new JPanel();
   		dsKH.setBorder(BorderFactory.createTitledBorder("Danh sách thú cưng"));
-  		String[] strDSKH= {"Mã TC","Tên TC","Loại","Cân nặng","Ghi chú","Độ hung dữ","Chủ sở hữu"};
+  		String[] strDSKH= {"Mã TC","Tên TC","Loại","Cân nặng","Ghi chú", "Trạng thái","Độ hung dữ","Chủ sở hữu"};
   		model = new DefaultTableModel(strDSKH, 0) {
   		    @Override
   		    public Class<?> getColumnClass(int columnIndex) {
@@ -303,6 +303,7 @@ public class ThuCungGUI extends JPanel implements ActionListener, MouseListener 
  				    tc.getLoai(),
  				    tc.getCanNang(),
  				    tc.getGhiChu(),
+ 				    tc.getTrangThaiTC(),
  				    tc.getDoHungDu(),
  				    tc.getChuSoHuu().getTenKH()
  				    
@@ -375,6 +376,7 @@ public class ThuCungGUI extends JPanel implements ActionListener, MouseListener 
 	                    tc.getLoai(),
 	                    tc.getCanNang(),
 	                    tc.getGhiChu(),
+	                    tc.getTrangThaiTC(),
 	                    tc.getDoHungDu(),
 	                    tc.getChuSoHuu().getTenKH()
 	                });
@@ -384,8 +386,15 @@ public class ThuCungGUI extends JPanel implements ActionListener, MouseListener 
 	}
 	
 	private boolean validData() {
+		String ma = txtMTC.getText().trim();
 	    String ten = txtTenTC.getText().trim();
 	    String canNang = txtCanNang.getText().trim();
+	    
+	    if (ma.isEmpty()) {
+	        JOptionPane.showMessageDialog(this, "Mã thú cưng không được để trống! Vui lòng bấm nút 'Phát sinh mã'.");
+	        btnPhatSinhMa.requestFocus();
+	        return false;
+	    }
 	    
 	    if (ten.isEmpty()) {
 	        JOptionPane.showMessageDialog(this, "Tên thú cưng không được để trống!");
@@ -484,7 +493,7 @@ public class ThuCungGUI extends JPanel implements ActionListener, MouseListener 
                     String ghiChu = txtGhiChu.getText().trim();
 
                     Loai loai = (Loai) loaiTC.getSelectedItem();
-//                    TrangThai tt = (TrangThai) trangThai.getSelectedItem();
+                    TrangThai tt = (TrangThai) trangThai.getSelectedItem();
                     DoHungDu doHD = (DoHungDu) doHungDu.getSelectedItem();
                     KhachHang kh = (KhachHang) chuSoHuu.getSelectedItem(); 
 
@@ -493,7 +502,7 @@ public class ThuCungGUI extends JPanel implements ActionListener, MouseListener 
                         return;
                     }
 
-                    ThuCung tc = new ThuCung(ma, ten, loai, canNang, ghiChu, doHD, kh);
+                    ThuCung tc = new ThuCung(ma, ten, loai, canNang, ghiChu, tt, doHD, kh);
 
                     if (tc_dao.themThuCung(tc)) {
                         model.addRow(new Object[] {
@@ -501,7 +510,8 @@ public class ThuCungGUI extends JPanel implements ActionListener, MouseListener 
                             ten, 
                             loai, 
                             canNang, 
-                            ghiChu, 
+                            ghiChu,
+                            tt,
                             doHD, 
                             kh.getTenKH()
                         });
@@ -531,7 +541,7 @@ public class ThuCungGUI extends JPanel implements ActionListener, MouseListener 
                     String ghiChu = txtGhiChu.getText().trim();
 
                     Loai loai = (Loai) loaiTC.getSelectedItem();
-//                    TrangThai tt = (TrangThai) trangThai.getSelectedItem();
+                    TrangThai tt = (TrangThai) trangThai.getSelectedItem();
                     DoHungDu doHD = (DoHungDu) doHungDu.getSelectedItem();
                     KhachHang kh = (KhachHang) chuSoHuu.getSelectedItem();
 
@@ -543,7 +553,7 @@ public class ThuCungGUI extends JPanel implements ActionListener, MouseListener 
                         return;
                     }
 
-                    ThuCung tc = new ThuCung(ma, ten, loai, canNang, ghiChu, doHD, kh);
+                    ThuCung tc = new ThuCung(ma, ten, loai, canNang, ghiChu, tt, doHD, kh);
 
                     if (tc_dao.suaThuCung(tc)) {
                         // cap nhat tren model
@@ -624,23 +634,23 @@ public class ThuCungGUI extends JPanel implements ActionListener, MouseListener 
                 }
             }
 
-//            try {
-//                Object objTrangThai = model.getValueAt(row, 5); 
-//                if (objTrangThai instanceof entity.TrangThai) {
-//                    trangThai.setSelectedItem(objTrangThai);
-//                } else if (objTrangThai != null) {
-//                    String trangThaiStr = objTrangThai.toString();
-//                    for (int i = 0; i < trangThai.getItemCount(); i++) {
-//                        entity.TrangThai item = trangThai.getItemAt(i);
-//                        if (item.name().equals(trangThaiStr) || item.toString().equals(trangThaiStr)) {
-//                            trangThai.setSelectedItem(item);
-//                            break;
-//                        }
-//                    }
-//                }
-//            } catch (Exception ex) {
-//                ex.printStackTrace();
-//            }
+            try {
+                Object objTrangThai = model.getValueAt(row, 5); 
+                if (objTrangThai instanceof entity.TrangThai) {
+                    trangThai.setSelectedItem(objTrangThai);
+                } else if (objTrangThai != null) {
+                    String trangThaiStr = objTrangThai.toString();
+                    for (int i = 0; i < trangThai.getItemCount(); i++) {
+                        entity.TrangThai item = trangThai.getItemAt(i);
+                        if (item.name().equals(trangThaiStr) || item.toString().equals(trangThaiStr)) {
+                            trangThai.setSelectedItem(item);
+                            break;
+                        }
+                    }
+                }
+            } catch (Exception ex) {
+                ex.printStackTrace();
+            }
 
             if (model.getValueAt(row, 5) != null) {
                 String hdStr = model.getValueAt(row, 5).toString();
