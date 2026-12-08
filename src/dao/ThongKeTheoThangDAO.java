@@ -143,10 +143,9 @@ public class ThongKeTheoThangDAO {
 
     public double getTongDoanhThuSP(LocalDate start, LocalDate end) {
         double tong = 0;
-        String sql = "SELECT SUM(ct.soLuong * sp.giaBan) " +
-                     "FROM ChiTietHoaDon ct JOIN HoaDon hd ON ct.maHD = hd.maHD " +
-                     "JOIN SanPham sp ON ct.maSP = sp.maSP " +
-                     "WHERE hd.ngayLap BETWEEN ? AND ?";
+        String sql = "SELECT SUM(ct.thanhTien) " +
+                "FROM ChiTietHoaDon ct JOIN HoaDon hd ON ct.maHD = hd.maHD " +
+                "WHERE ct.maSP IS NOT NULL AND hd.ngayLap BETWEEN ? AND ?";
         Connection con = ConnectDB.getInstance().getConnection();
         try (PreparedStatement pst = con.prepareStatement(sql)) {
             pst.setDate(1, Date.valueOf(start)); pst.setDate(2, Date.valueOf(end));
@@ -239,10 +238,9 @@ public class ThongKeTheoThangDAO {
 
     public double getTongDoanhThuDV(LocalDate start, LocalDate end) {
         double tong = 0;
-        String sql = "SELECT SUM(ct.soLuong * dv.giaTieuChuan) " +
-                     "FROM ChiTietHoaDon ct JOIN HoaDon hd ON ct.maHD = hd.maHD " +
-                     "JOIN DichVu dv ON ct.maDV = dv.maDV " +
-                     "WHERE hd.ngayLap BETWEEN ? AND ?";
+        String sql = "SELECT SUM(ct.thanhTien) " +
+                "FROM ChiTietHoaDon ct JOIN HoaDon hd ON ct.maHD = hd.maHD " +
+                "WHERE ct.maDV IS NOT NULL AND hd.ngayLap BETWEEN ? AND ?";
         Connection con = ConnectDB.getInstance().getConnection();
         try (PreparedStatement pst = con.prepareStatement(sql)) {
             pst.setDate(1, Date.valueOf(start)); pst.setDate(2, Date.valueOf(end));

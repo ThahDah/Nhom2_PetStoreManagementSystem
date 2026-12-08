@@ -163,7 +163,7 @@ public class PanelThongKeTuanGUI extends JPanel {
         pnlMiddle.setBackground(Color.WHITE);
         
         JPanel pnlDeXuat = new JPanel(new BorderLayout());
-        pnlDeXuat.setBorder(BorderFactory.createTitledBorder("Đề xuất & Nhận xét"));
+        pnlDeXuat.setBorder(BorderFactory.createTitledBorder("Nhận xét và Đề xuất"));
         pnlDeXuat.setBackground(Color.WHITE);
         
         JScrollPane scrollDeXuat = new JScrollPane(txtDeXuat);

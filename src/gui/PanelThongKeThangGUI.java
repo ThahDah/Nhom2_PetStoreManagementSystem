@@ -210,7 +210,7 @@ public class PanelThongKeThangGUI extends JPanel {
         JPanel pnlMiddle = new JPanel(new BorderLayout(15, 0));
         pnlMiddle.setBackground(Color.WHITE);
         JPanel pnlDeXuat = new JPanel(new BorderLayout());
-        pnlDeXuat.setBorder(BorderFactory.createTitledBorder("Đề xuất & Nhận xét"));
+        pnlDeXuat.setBorder(BorderFactory.createTitledBorder("Nhận xét và Đề xuất"));
         pnlDeXuat.setBackground(Color.WHITE);
         JScrollPane scrollDeXuat = new JScrollPane(txtDeXuat);
         boGocComponent(scrollDeXuat, 15);
